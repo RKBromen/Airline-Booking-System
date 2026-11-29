@@ -15,8 +15,14 @@ export const ROUTES = {
   BOOKING_CHECKOUT: '/bookings/:bookingId/checkout',
   BOOKING_PAYMENTS: '/bookings/:bookingId/payments',
   MY_BOOKINGS: '/my-bookings',
+  // Admin Booking
+  ADMIN_BOOKINGS: '/management/bookings',
+  ADMIN_BOOKING_DETAIL: '/management/bookings/:id',
   // Payment
   PAYMENT_RESULT: '/payment/result',
+  // Payment Management
+  ADMIN_PAYMENTS: '/management/payments',
+  ADMIN_PAYMENT_DETAIL: '/management/payments/:id',
 } as const
 export const routeTo = {
   airportDetail: (id: string) => `/airports/${encodeURIComponent(id)}`,
@@ -31,12 +37,14 @@ export const routeTo = {
   // Customer Booking
   bookingDetail: (bookingId: string) =>
     `/bookings/${encodeURIComponent(bookingId)}`,
-
   bookingCheckout: (bookingId: string) =>
     `/bookings/${encodeURIComponent(bookingId)}/checkout`,
-
   bookingPayments: (bookingId: string) =>
     `/bookings/${encodeURIComponent(bookingId)}/payments`,
+  adminBookingDetail: (id: string) =>
+    `/management/bookings/${encodeURIComponent(id)}`,
   paymentResult: (bookingId: string) =>
     `/payment/result?bookingId=${encodeURIComponent(bookingId)}`,
+  adminPaymentDetail: (id: string) =>
+    `/management/payments/${encodeURIComponent(id)}`,
 }

@@ -24,7 +24,11 @@ import { BookingDetailPage } from '../../features/bookings/pages/BookingDetailPa
 import { BookingCheckoutPage } from '../../features/bookings/pages/BookingCheckoutPage'
 import { BookingPaymentsPage } from '../../features/bookings/pages/BookingPaymentsPage'
 import { MyBookingsPage } from '../../features/bookings/pages/MyBookingsPage'
+import { AdminBookingListPage } from '../../features/bookings/pages/AdminBookingListPage'
+import { AdminBookingDetailPage } from '../../features/bookings/pages/AdminBookingDetailPage'
 import { PaymentResultPage } from '../../features/payments/pages/PaymentResultPage'
+import { AdminPaymentListPage } from '../../features/payments/pages/AdminPaymentListPage'
+import { AdminPaymentDetailPage } from '../../features/payments/pages/AdminPaymentDetailPage'
 import { CustomerLayout } from '../layouts/CustomerLayout'
 import { SessionBoundary } from './guards/SessionBoundary'
 import { ProtectedRoute } from './guards/ProtectedRoute'
@@ -41,6 +45,18 @@ import { AuthLayout } from '../layouts/AuthLayout'
 
 function ProtectedCustomerLayout() {
   return <SessionBoundary><ProtectedRoute><RoleGuard roles={['CUSTOMER']}><Outlet /></RoleGuard></ProtectedRoute></SessionBoundary>
+}
+
+function ProtectedManagementLayout() {
+  return (
+    <SessionBoundary>
+      <ProtectedRoute>
+        <RoleGuard roles={['STAFF', 'ADMIN']}>
+          <ManagementLayout />
+        </RoleGuard>
+      </ProtectedRoute>
+    </SessionBoundary>
+  )
 }
 
 export function AppRouter() {
@@ -80,17 +96,94 @@ export function AppRouter() {
             <Route path={ROUTES.PROFILE_PASSWORD} element={<ChangePasswordPage />} />
             <Route path={ROUTES.PROFILE_LINKED_ACCOUNTS} element={<LinkedAccountsPage />} />
           </Route>
-          <Route element={<ManagementLayout />}>
+
+          <Route element={<ProtectedManagementLayout />}>
             <Route path={ROUTES.AIRCRAFTS} element={<AircraftListPage />} />
             <Route path={ROUTES.AIRCRAFT_DETAIL} element={<AircraftDetailPage />} />
             <Route path={ROUTES.AIRCRAFT_SEATS} element={<AircraftSeatsPage />} />
-            <Route path={ROUTES.AIRCRAFT_NEW} element={<RoleGuard roles={['ADMIN']}><AircraftCreatePage /></RoleGuard>} />
-            <Route path={ROUTES.AIRCRAFT_EDIT} element={<RoleGuard roles={['ADMIN']}><AircraftEditPage /></RoleGuard>} />
-            <Route path={ROUTES.ADMIN_USERS} element={<RoleGuard roles={['ADMIN']}><AdminUsersPage /></RoleGuard>} />
-            <Route path={ROUTES.ADMIN_USER_NEW} element={<RoleGuard roles={['ADMIN']}><AdminUserCreatePage /></RoleGuard>} />
-            <Route path={ROUTES.ADMIN_USER_EDIT} element={<RoleGuard roles={['ADMIN']}><AdminUserEditPage /></RoleGuard>} />
-            <Route path={ROUTES.ADMIN_USER_DETAIL} element={<RoleGuard roles={['ADMIN']}><AdminUserDetailPage /></RoleGuard>} />
-            <Route path={ROUTES.ADMIN_ROLES} element={<RoleGuard roles={['ADMIN']}><RolesPage /></RoleGuard>} />
+
+            <Route
+              path={ROUTES.AIRCRAFT_NEW}
+              element={
+                <RoleGuard roles={['ADMIN']}>
+                  <AircraftCreatePage />
+                </RoleGuard>
+              }
+            />
+
+            <Route
+              path={ROUTES.AIRCRAFT_EDIT}
+              element={
+                <RoleGuard roles={['ADMIN']}>
+                  <AircraftEditPage />
+                </RoleGuard>
+              }
+            />
+
+            <Route
+              path={ROUTES.ADMIN_USERS}
+              element={
+                <RoleGuard roles={['ADMIN']}>
+                  <AdminUsersPage />
+                </RoleGuard>
+              }
+            />
+
+            <Route
+              path={ROUTES.ADMIN_USER_NEW}
+              element={
+                <RoleGuard roles={['ADMIN']}>
+                  <AdminUserCreatePage />
+                </RoleGuard>
+              }
+            />
+
+            <Route
+              path={ROUTES.ADMIN_USER_EDIT}
+              element={
+                <RoleGuard roles={['ADMIN']}>
+                  <AdminUserEditPage />
+                </RoleGuard>
+              }
+            />
+
+            <Route
+              path={ROUTES.ADMIN_USER_DETAIL}
+              element={
+                <RoleGuard roles={['ADMIN']}>
+                  <AdminUserDetailPage />
+                </RoleGuard>
+              }
+            />
+
+            <Route
+              path={ROUTES.ADMIN_ROLES}
+              element={
+                <RoleGuard roles={['ADMIN']}>
+                  <RolesPage />
+                </RoleGuard>
+              }
+            />
+
+            <Route
+              path={ROUTES.ADMIN_PAYMENTS}
+              element={<AdminPaymentListPage />}
+            />
+
+            <Route
+              path={ROUTES.ADMIN_PAYMENT_DETAIL}
+              element={<AdminPaymentDetailPage />}
+            />
+
+            <Route
+              path={ROUTES.ADMIN_BOOKINGS}
+              element={<AdminBookingListPage />}
+            />
+
+            <Route
+              path={ROUTES.ADMIN_BOOKING_DETAIL}
+              element={<AdminBookingDetailPage />}
+            />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

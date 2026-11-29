@@ -73,6 +73,9 @@ public class SecurityConfiguration {
                                                 .hasAnyRole("ADMIN", "STAFF")
                                                 .requestMatchers("/api/v1/aircrafts", "/api/v1/aircrafts/**")
                                                 .hasRole("ADMIN")
+                                                .requestMatchers("/api/v1/admin/bookings/**",
+                                                                "/api/v1/admin/payments/**")
+                                                .hasAnyRole("ADMIN", "STAFF")
                                                 .anyRequest().permitAll())
                                 .exceptionHandling(exceptions -> exceptions
                                                 .authenticationEntryPoint((request, response, exception) -> response

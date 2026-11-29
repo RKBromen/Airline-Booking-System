@@ -9,6 +9,8 @@ export function Sidebar() {
     <aside className="management-sidebar" aria-label="Khu vực quản lý">
       <p className="eyebrow">Khu vực quản lý</p>
       <NavLink to={ROUTES.AIRCRAFTS}>Máy bay</NavLink>
+      <NavLink to={ROUTES.ADMIN_BOOKINGS}>Booking</NavLink>
+      <NavLink to={ROUTES.ADMIN_PAYMENTS}>Thanh toán</NavLink>
     </aside>
     {isAdmin && <aside className="management-sidebar" aria-label="Quản lý tài khoản">
       <p className="eyebrow">Tài khoản</p>

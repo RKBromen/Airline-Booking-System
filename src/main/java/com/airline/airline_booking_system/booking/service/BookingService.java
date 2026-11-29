@@ -14,6 +14,8 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.*;
 
 import com.airline.airline_booking_system.booking.dto.BookedPassengerResponse;
@@ -274,8 +276,18 @@ public class BookingService {
                                 booking.getExpires_at());
         }
 
-        public List<BookingDTO> getAll() {
-                return bookingRepository.getAll();
+        public Page<BookingDTO> getAll(
+                        String keyword,
+                        String status,
+                        String sortBy,
+                        String direction,
+                        Pageable pageable) {
+                return bookingRepository.getAll(
+                                keyword,
+                                status,
+                                sortBy,
+                                direction,
+                                pageable);
         }
 
         public BookingCancelResponse cancelBooking(String bookingId) {
@@ -388,5 +400,23 @@ public class BookingService {
                 }
 
                 return booking;
+        }
+
+        public BookingDetail getAdminDetail(String bookingId) {
+                Bookings booking = bookingRepository.findById(bookingId)
+                                .orElseThrow(() -> new RuntimeException("Booking not found"));
+
+                FlightDTO flight = flightRepository.getFlight(bookingId);
+
+                List<BookingPassengerDTO> passengers = bookingPassengerRepository.getPassenger(bookingId);
+
+                return new BookingDetail(
+                                booking.getId(),
+                                booking.getBookingCode(),
+                                booking.getStatus().toString(),
+                                flight,
+                                passengers,
+                                booking.getTotal_amount(),
+                                booking.getExpires_at());
         }
 }

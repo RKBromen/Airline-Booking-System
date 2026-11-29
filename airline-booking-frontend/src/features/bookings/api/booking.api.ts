@@ -1,8 +1,13 @@
 import { axiosClient } from '../../../shared/api/axiosClient'
 import { endpoints } from '../../../shared/api/endpoints'
 import type {
-  BookingDetailResponse, CancelBookingResponse, CreateBookingRequest,
-  CreateBookingResponse
+  BookingDetailResponse,
+  CancelBookingResponse,
+  CreateBookingRequest,
+  CreateBookingResponse,
+  AdminBookingDTO,
+  AdminBookingListParams,
+  BookingPageResponse,
 } from '../types/booking.dto'
 
 const urls = endpoints.bookings
@@ -14,5 +19,17 @@ export const bookingApi = {
   get: async (id: string) => (await axiosClient.get<BookingDetailResponse>(urls.detail(id))).data,
   byCode: async (code: string) => (await axiosClient.get<unknown>(urls.code(code))).data,
   cancel: async (id: string) => (await axiosClient.post<CancelBookingResponse>(urls.cancel(id))).data,
-  adminList: async () => (await axiosClient.get<unknown>(urls.admin)).data,
+  adminList: async (params: AdminBookingListParams = {}) =>
+    (
+      await axiosClient.get<BookingPageResponse<AdminBookingDTO>>(
+        urls.admin,
+        { params }
+      )
+    ).data,
+  adminGet: async (id: string) =>
+    (
+      await axiosClient.get<BookingDetailResponse>(
+        `${urls.admin}/${encodeURIComponent(id)}`
+      )
+    ).data,
 }

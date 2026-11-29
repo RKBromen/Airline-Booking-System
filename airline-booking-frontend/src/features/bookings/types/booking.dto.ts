@@ -30,3 +30,48 @@ export interface BookingDetailResponse {
   expiresAt: string
 }
 export interface CancelBookingResponse { id: string; status: 'CANCELLED' }
+
+/** Admin booking list item returned by GET /api/v1/admin/bookings */
+export interface AdminBookingDTO {
+  id: string
+  bookingCode: string
+  createdAt: string
+  status: BookingStatus
+  primaryPassenger: string
+  passengerCount: number
+  flightNumber: string
+  departureAirport: string
+  arrivalAirport: string
+  departureTime: string
+  totalAmount: number
+}
+
+/** Supported admin booking list filters */
+export type AdminBookingSortBy =
+  | 'createdAt'
+  | 'departureTime'
+  | 'totalAmount'
+
+export type BookingSortDirection = 'ASC' | 'DESC'
+
+export interface AdminBookingListParams {
+  keyword?: string
+  status?: BookingStatus
+  sortBy?: AdminBookingSortBy
+  direction?: BookingSortDirection
+  page?: number
+  size?: number
+}
+
+/** Spring Boot Page response */
+export interface BookingPageResponse<T> {
+  content: T[]
+  totalElements: number
+  totalPages: number
+  number: number
+  size: number
+  numberOfElements: number
+  first: boolean
+  last: boolean
+  empty: boolean
+}
