@@ -176,7 +176,7 @@ class FlightScheduleServiceTest {
                                 service.updateStatus(UUID.fromString(schedule.getId()), FlightScheduleStatus.BOARDING)
                                                 .status());
                 assertEquals(FlightScheduleStatus.SCHEDULED,
-                                service.updateStatus(UUID.fromString(schedule.getId()), FlightScheduleStatus.SCHEDULED)
+                                service.updateStatus(UUID.fromString(schedule.getId()), FlightScheduleStatus.DEPARTED)
                                                 .status());
                 assertEquals(FlightScheduleStatus.COMPLETED,
                                 service.updateStatus(UUID.fromString(schedule.getId()), FlightScheduleStatus.COMPLETED)
@@ -265,7 +265,7 @@ class FlightScheduleServiceTest {
                 when(flightSeatRepository.save(any())).thenAnswer(call -> call.getArgument(0));
                 assertEquals(new BigDecimal("150.00"), service.updateSeatPrice(UUID.fromString(schedule.getId()),
                                 UUID.fromString(seat.getId()), new BigDecimal("150.00")).price());
-                schedule.setStatus(FlightScheduleStatus.SCHEDULED);
+                schedule.setStatus(FlightScheduleStatus.DEPARTED);
                 assertThrows(ResponseStatusException.class,
                                 () -> service.updateSeatPrice(UUID.fromString(schedule.getId()),
                                                 UUID.fromString(seat.getId()), new BigDecimal("175.00")));

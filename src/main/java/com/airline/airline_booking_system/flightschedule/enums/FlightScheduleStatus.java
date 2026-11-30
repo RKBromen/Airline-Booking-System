@@ -4,5 +4,6 @@ public enum FlightScheduleStatus {
     SCHEDULED,
     BOARDING,
     COMPLETED,
-    CANCELLED
+    CANCELLED,
+    DEPARTED
 }
