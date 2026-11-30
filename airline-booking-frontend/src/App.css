@@ -169,6 +169,32 @@
 .management-sidebar a { padding: 10px; color: #18302f; border-radius: 7px; text-decoration: none; }
 .management-sidebar a.active { color: #126a68; background: #edf6f5; font-weight: 650; }
 .management-content { min-width: 0; }
+.admin-toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+.admin-toolbar > * { flex: 1 1 200px; min-width: 0; }
+.admin-form-card { max-width: 760px; }
+.admin-header { border-bottom: 1px solid #dce8e6; background: #fff; }
+.admin-header-inner { max-width: 1280px; margin: auto; padding: 18px 28px; display: flex; align-items: center; gap: 28px; }
+.admin-header-section { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.admin-header-actions { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+.admin-account-button { height: auto; padding: 8px 12px; display: flex; gap: 8px; align-items: center; }
+@media (max-width: 640px) {
+  .admin-header-inner { gap: 12px; padding: 16px; flex-wrap: wrap; }
+  .admin-header-section { order: 3; flex-basis: 100%; }
+  .admin-header-actions { gap: 8px; }
+  .admin-public-link, .admin-account-button > span:last-child { display: none; }
+  .admin-seat-summary { gap: 6px; }
+}
+.admin-status-actions { margin-top: 24px; }
+.admin-seat-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.admin-seat-summary strong { display: block; margin-top: 8px; font-size: 28px; color: #126a68; }
+.admin-seat-layout { margin: 24px 0; }
+.admin-seat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-bottom: 28px; }
+.admin-seat { padding: 12px 6px; border: 1px solid #8dbcb8; border-radius: 10px 10px 5px 5px; text-align: center; background: #edf6f5; }
+.admin-seat strong { display: block; font-size: 16px; }
+.admin-seat span { display: block; font-size: 14px; margin-top: 4px; }
+.admin-seat-HELD { background: #fff5d9; border-color: #b99538; }
+.admin-seat-BOOKED { background: #e5e9ef; border-color: #8796aa; }
+.admin-seat-BUSINESS, .admin-seat-FIRST { background: #e8edf9; border-color: #8b9cbd; }
 .management-page-actions { display: flex; justify-content: flex-end; margin: 0 0 18px; }
 .roles-table-card > .ant-card-body { padding: 0; }
 

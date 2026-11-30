@@ -1,4 +1,3 @@
-/** Provisional: doc 05-1 module 6; numeric JSON prices need system confirmation. */
 import type { FlightScheduleStatus } from './flight-schedule.enums'
 
 export interface FlightScheduleRequest {
@@ -10,6 +9,10 @@ export interface FlightScheduleRequest {
 }
 export interface FlightScheduleResponse {
   id: string
+  flightNumber: string
+  aircraftRegistration: string
+  departureAirportCode: string
+  arrivalAirportCode: string
   flightId: string
   aircraftId: string
   departureTime: string
@@ -20,3 +23,11 @@ export interface FlightScheduleResponse {
 export interface FlightScheduleStatusRequest { status: FlightScheduleStatus }
 export interface FlightScheduleStatusResponse { id: string; status: FlightScheduleStatus }
 export interface FlightSeatPriceRequest { price: number }
+
+export interface ScheduleSeatResponse {
+  id: string
+  seatNumber: string
+  seatClass: string
+  price: number
+  status: 'AVAILABLE' | 'HELD' | 'BOOKED'
+}

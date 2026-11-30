@@ -1,6 +1,7 @@
 package com.airline.airline_booking_system.flight.repository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import com.airline.airline_booking_system.flight.dto.FlightDTO;
 import com.airline.airline_booking_system.flightschedule.dto.FlightScheduleDetail;
@@ -43,6 +44,7 @@ public interface FlightRepository extends JpaRepository<Flights, String>, JpaSpe
                         JOIN airports arr ON arr.id = f.arrival_airport_id
                         LEFT JOIN flight_seats fss ON fss.flight_schedule_id = fs.id AND fss.status = 'AVAILABLE'
                         WHERE f.status = 'ACTIVE' AND fs.status = 'SCHEDULED'
+                        AND (:departureAfter IS NULL OR fs.departure_time > :departureAfter)
                         AND (:date IS NULL OR DATE(fs.departure_time) = :date)
                         AND (:departure IS NULL OR :departure = '' OR dep.code = :departure)
                         AND (:arrival IS NULL OR :arrival = '' OR arr.code = :arrival)
@@ -50,7 +52,7 @@ public interface FlightRepository extends JpaRepository<Flights, String>, JpaSpe
                         ORDER BY fs.departure_time
                         """, nativeQuery = true)
         List<SearchFlight> searchFlight(@Param("departure") String departure, @Param("arrival") String arrival,
-                        @Param("date") LocalDate date);
+                        @Param("date") LocalDate date, @Param("departureAfter") LocalDateTime departureAfter);
 
         @Query(value = """
                         select fs.id, ais.seat_number, ais.seat_class, fs.price, fs.status from flight_schedules fsc, flight_seats fs, aircraft_seats ais

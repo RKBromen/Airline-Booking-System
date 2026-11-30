@@ -108,16 +108,16 @@ export function FlightSearchPage() {
     </Card>
 
     <section className="flight-results-section" aria-live="polite">
-      <div className="flight-results-heading"><div><h2>{searching ? 'Kết quả tìm kiếm' : 'Tất cả chuyến bay'}</h2><p className="muted">
-        {searching ? [selectedDeparture?.city ?? rawParams.departure, selectedArrival?.city ?? rawParams.arrival, rawParams.date].filter(Boolean).join(' · ') : 'Lịch bay được tải từ hệ thống. Bạn có thể lọc theo điểm đi, điểm đến hoặc ngày khởi hành.'}
+      <div className="flight-results-heading"><div><h2>{searching ? 'Kết quả tìm kiếm' : 'Chuyến bay sắp khởi hành'}</h2><p className="muted">
+        {searching ? [selectedDeparture?.city ?? rawParams.departure, selectedArrival?.city ?? rawParams.arrival, rawParams.date].filter(Boolean).join(' · ') : 'Chỉ hiển thị chuyến bay có giờ khởi hành sau thời điểm hiện tại (giờ Việt Nam). Bạn có thể lọc theo điểm đi, điểm đến hoặc ngày khởi hành.'}
       </p></div>{results.data && <Tag>{results.data.length} chuyến bay</Tag>}</div>
       {results.isError && <ErrorMessage error={results.error} onRetry={() => { void results.refetch() }} retrying={results.isFetching} />}
       {parsed.success && results.isPending && <Card loading className="flight-result-card" />}
       {results.data && (results.data.length === 0
         ? <Card><Empty description={searching
           ? 'Không có lịch bay trong dữ liệu hệ thống khớp với lựa chọn này.'
-          : 'Hiện chưa có lịch bay nào trong dữ liệu hệ thống.'}>
-          {searching && <Button onClick={clearFilters}>Xóa bộ lọc để xem tất cả lịch bay</Button>}
+          : 'Hiện chưa có chuyến bay sắp khởi hành.'}>
+          {searching && <Button onClick={clearFilters}>Xóa bộ lọc để xem chuyến bay sắp khởi hành</Button>}
         </Empty></Card>
         : <List className="flight-result-list" dataSource={results.data} renderItem={flight => <List.Item>
           <Card className="flight-result-card" bordered={false}>

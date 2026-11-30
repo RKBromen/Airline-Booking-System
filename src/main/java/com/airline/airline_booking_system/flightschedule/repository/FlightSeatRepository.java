@@ -16,6 +16,10 @@ import jakarta.persistence.LockModeType;
 
 @Repository
 public interface FlightSeatRepository extends JpaRepository<FlightSeats, String> {
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select s from FlightSeats s where s.flight_schedules.id = :scheduleId order by s.id")
+  List<FlightSeats> findByScheduleIdForUpdate(@Param("scheduleId") String scheduleId);
+
   @Modifying(flushAutomatically = true)
   @Query(value = """
       update flight_seats set status = 'HELD', held_by_booking_id = :bookingId,

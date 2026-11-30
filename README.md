@@ -255,6 +255,14 @@ Trong Docker, ứng dụng kết nối MySQL qua tên dịch vụ `db`, không p
 `application.yml`. Nếu Compose báo thiếu `JWT_SECRET`, kiểm tra file `.env`
 gốc và bảo đảm đang chạy lệnh tại thư mục chứa `compose.yaml`.
 
+Nếu backend dừng với `Migration checksum mismatch`, kiểm tra bằng
+`docker compose logs --tail 200 app`. Giữ nguyên các migration đã áp dụng:
+V2 seed CUSTOMER, V3 tạo bảng xác thực, V5 seed các role mặc định.
+Migration tạo `outbox_events` dùng V6 để không trùng V5 đã lưu trong database.
+Sau khi cập nhật mã nguồn, chạy `docker compose up --build -d app`.
+Không sửa nội dung hoặc tái sử dụng số phiên bản migration đã chạy; thay đổi
+schema tiếp theo cần một migration mới. Không cần xóa volume MySQL để cập nhật.
+
 ## Authentication và User Management
 
 Flyway tạo role `CUSTOMER`, `ADMIN`, `STAFF` và các bảng refresh token/provider.

@@ -5,10 +5,11 @@ import { AircraftDetailCard } from '../components/AircraftDetailCard'
 import { AircraftQueryState } from '../components/AircraftQueryState'
 import { isAircraftId } from '../utils/aircraftParams'
 import { PageHeader } from '../../../components/ui/PageHeader'
-import { ROUTES, routeTo } from '../../../app/router/paths'
+import { useAircraftNavigation } from '../hooks/useAircraftNavigation'
 import { useAuth } from '../../auth/hooks/useAuth'
 
 export function AircraftDetailPage() {
+  const { ROUTES, routeTo } = useAircraftNavigation()
   const { id } = useParams()
   const query = useAircraft(id)
   const { roles } = useAuth()

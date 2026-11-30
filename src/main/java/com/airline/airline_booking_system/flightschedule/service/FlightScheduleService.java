@@ -25,7 +25,6 @@ import com.airline.airline_booking_system.flightschedule.repository.FlightSchedu
 import com.airline.airline_booking_system.flightschedule.repository.FlightSeatRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -43,7 +42,10 @@ public class FlightScheduleService {
     private final AircraftSeatRepository aircraftSeatRepository;
 
     public List<FlightScheduleResponse> getSchedules(UUID flightId, UUID aircraftId, FlightScheduleStatus status) {
-        Specification<FlightSchedules> filter = (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
+        Specification<FlightSchedules> filter = (root, query, criteriaBuilder) -> {
+            query.orderBy(criteriaBuilder.asc(root.get("departure_time")));
+            return criteriaBuilder.conjunction();
+        };
         if (flightId != null) {
             filter = filter.and((root, query, criteriaBuilder) ->
                     criteriaBuilder.equal(root.get("flights").get("id"), flightId.toString()));
@@ -56,7 +58,7 @@ public class FlightScheduleService {
             filter = filter.and((root, query, criteriaBuilder) ->
                     criteriaBuilder.equal(root.get("status"), status));
         }
-        return scheduleRepository.findAll(filter, Sort.by(Sort.Direction.ASC, "departure_time"))
+        return scheduleRepository.findAll(filter)
                 .stream().map(this::toResponse).toList();
     }
 
@@ -109,7 +111,7 @@ public class FlightScheduleService {
 
     @Transactional
     public FlightScheduleResponse updateStatus(UUID id, FlightScheduleStatus requestedStatus) {
-        FlightSchedules schedule = findSchedule(id);
+        FlightSchedules schedule = findScheduleForUpdate(id);
         FlightScheduleStatus currentStatus = schedule.getStatus();
         if (!isAllowedTransition(currentStatus, requestedStatus)) {
             throw new IllegalArgumentException(
@@ -122,6 +124,69 @@ public class FlightScheduleService {
         }
         schedule.setStatus(requestedStatus);
         return toResponse(scheduleRepository.save(schedule));
+    }
+
+    @Transactional
+    public FlightScheduleResponse updateSchedule(UUID id, FlightScheduleRequest request) {
+        validateScheduleData(request.departureTime(), request.arrivalTime(), request.basePrice());
+        FlightSchedules schedule = findScheduleForUpdate(id);
+        if (schedule.getStatus() != FlightScheduleStatus.SCHEDULED) {
+            throw conflict("Only scheduled flights can change details");
+        }
+        List<FlightSeats> seats = flightSeatRepository.findByScheduleIdForUpdate(schedule.getId());
+        if (scheduleRepository.countBookings(schedule.getId()) > 0
+                || seats.stream().anyMatch(seat -> seat.getStatus() != FlightSeatStatus.AVAILABLE)) {
+            throw conflict("Cannot change schedule details after bookings have been created");
+        }
+        Flights flight = flightRepository.findById(request.flightId().toString())
+                .orElseThrow(() -> new EntityNotFoundException("Flight not found"));
+        Aircrafts aircraft = aircraftRepository.findById(request.aircraftId().toString())
+                .orElseThrow(() -> new EntityNotFoundException("Aircraft not found"));
+        if (flight.getStatus() != FlightStatus.ACTIVE || aircraft.getStatus() != AircraftStatus.ACTIVE) {
+            throw conflict("Flight and aircraft must be active");
+        }
+        validateAircraftAvailability(aircraft.getId(), request.departureTime(), request.arrivalTime(), schedule.getId());
+        boolean changedAircraft = !schedule.getAircrafts().getId().equals(aircraft.getId());
+        if (changedAircraft) {
+            List<AircraftSeats> layout = aircraftSeatRepository.findByAircraftsIdOrderBySeatNumberAsc(aircraft.getId());
+            if (layout.isEmpty()) throw conflict("Aircraft must have at least one configured seat before scheduling");
+            flightSeatRepository.deleteAll(seats);
+            flightSeatRepository.flush();
+            List<FlightSeats> replacement = layout.stream().map(seat -> new FlightSeats(
+                    UUID.randomUUID().toString(), schedule, seat, FlightSeatStatus.AVAILABLE, request.basePrice())).toList();
+            flightSeatRepository.saveAll(replacement);
+        }
+        // Custom prices remain intact when only time, route or base price changes.
+        schedule.setFlights(flight);
+        schedule.setAircrafts(aircraft);
+        schedule.setDeparture_time(request.departureTime());
+        schedule.setArrival_time(request.arrivalTime());
+        schedule.setBase_price(request.basePrice());
+        return toResponse(scheduleRepository.save(schedule));
+    }
+
+    @Transactional
+    public FlightScheduleSeatResponse updateSeatPrice(UUID scheduleId, UUID seatId, BigDecimal price) {
+        if (price == null || price.signum() < 0 || price.scale() > 2 || price.precision() - price.scale() > 13) {
+            throw new IllegalArgumentException("Price must be non-negative with at most 13 integer and 2 decimal digits");
+        }
+        FlightSchedules schedule = findScheduleForUpdate(scheduleId);
+        if (schedule.getStatus() != FlightScheduleStatus.SCHEDULED) {
+            throw conflict("Only scheduled flights can change seat prices");
+        }
+        FlightSeats seat = flightSeatRepository.findByScheduleIdForUpdate(schedule.getId()).stream()
+                .filter(value -> value.getId().equals(seatId.toString())).findFirst()
+                .orElseThrow(() -> new EntityNotFoundException("Seat not found in this schedule"));
+        if (seat.getStatus() != FlightSeatStatus.AVAILABLE) {
+            throw conflict("Cannot change the price of a held or booked seat");
+        }
+        seat.setPrice(price);
+        return toSeatResponse(flightSeatRepository.save(seat));
+    }
+
+    private FlightSchedules findScheduleForUpdate(UUID id) {
+        return scheduleRepository.findByIdForUpdate(id.toString())
+                .orElseThrow(() -> new EntityNotFoundException("Flight schedule not found with id: " + id));
     }
 
     private FlightSchedules findSchedule(UUID id) {

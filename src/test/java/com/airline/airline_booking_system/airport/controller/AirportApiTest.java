@@ -49,6 +49,7 @@ class AirportApiTest {
     @MockitoBean JwtTokenService jwtTokenService;
     @MockitoBean UserRepository userRepository;
     @MockitoBean OAuth2LoginSuccessHandler successHandler;
+    @MockitoBean com.airline.airline_booking_system.auth.config.OAuth2LoginFailureHandler failureHandler;
     @MockitoBean ClientRegistrationRepository clientRegistrationRepository;
 
     @Test

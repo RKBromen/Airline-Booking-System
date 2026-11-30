@@ -36,4 +36,11 @@ public interface FlightScheduleRepository
             """)
     long countActiveBookings(@Param("scheduleId") String scheduleId,
             @Param("cancelled") BookingStatus cancelled, @Param("expired") BookingStatus expired);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from FlightSchedules s where s.id = :id")
+    Optional<FlightSchedules> findByIdForUpdate(@Param("id") String id);
+
+    @Query("select count(b) from Bookings b where b.flight_schedules.id = :scheduleId")
+    long countBookings(@Param("scheduleId") String scheduleId);
 }

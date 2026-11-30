@@ -2,16 +2,17 @@
 Dự án: Airline Booking System | Frontend: React + Vite + TypeScript + React Router
 ## 1. Mục đích tài liệu
 Tài liệu này xác định cấu trúc trang, đường dẫn URL, quyền truy cập và luồng điều hướng cho toàn bộ frontend của hệ thống đặt vé máy bay.
-Dựa trên file API bạn cung cấp, hệ thống có 9 module nghiệp vụ, phục vụ ba vai trò chính: `CUSTOMER`, `STAFF` và `ADMIN`.
-Frontend sẽ được chia thành bốn khu vực:
+Dựa trên file API bạn cung cấp, hệ thống có 9 module nghiệp vụ, phục vụ hai vai trò chính: `USER` và `ADMIN`.
+Frontend được tổ chức thành bốn nhóm chức năng, trong đó chỉ có một khu vực quản trị là `/admin`:
 
 | Khu vực        | Mục đích                                                                          |
 | -------------- | --------------------------------------------------------------------------------- |
 | Public         | Trang chủ, tìm kiếm chuyến bay, xem thông tin chuyến bay                          |
 | Authentication | Đăng nhập, đăng ký, xử lý xác thực                                                |
-| Customer       | Đặt vé, thanh toán, lịch sử đặt vé, quản lý tài khoản                             |
-| Management     | Quản lý máy bay, sân bay, chuyến bay, lịch bay, người dùng, booking và thanh toán |
+| User           | Đặt vé, thanh toán, lịch sử đặt vé, quản lý tài khoản                             |
+| Admin          | Quản lý máy bay, sân bay, tuyến bay, lịch bay, người dùng, booking và thanh toán (`/admin/*`) |
 ## 2. Sitemap tổng thể
+Toàn bộ màn hình quản trị nằm dưới tiền tố `/admin`. Không còn sử dụng tiền tố `/management`.
 ```
 /
 ├── login
@@ -41,7 +42,7 @@ Frontend sẽ được chia thành bốn khu vực:
 │   ├── password
 │   └── linked-accounts
 │
-├── management
+├── admin
 │   ├── aircrafts
 │   │   ├── new
 │   │   └── :id
@@ -67,10 +68,9 @@ Frontend sẽ được chia thành bốn khu vực:
 │   ├── bookings
 │   │   └── :id
 │   │
-│   └── payments
-│       └── :id
-│
-├── admin
+│   ├── payments
+│   │   └── :id
+│   │
 │   ├── users
 │   │   ├── new
 │   │   └── :id
@@ -81,7 +81,7 @@ Frontend sẽ được chia thành bốn khu vực:
 └── *
 ```
 Lưu ý: Các route `new`, `edit`, `seats`, `checkout` là màn hình hoặc bước giao diện, không nhất thiết phải có endpoint backend cùng tên.
-Trong thiết kế này, `/flights/:scheduleId` dùng ID của lịch bay thực tế để khách đặt vé; còn `/management/flights/:id` dùng ID của chuyến bay/tuyến bay để quản lý. Hai ID không được sử dụng lẫn nhau.
+Trong thiết kế này, `/flights/:scheduleId` dùng ID của lịch bay thực tế để khách đặt vé; còn `/admin/flights/:id` dùng ID của chuyến bay/tuyến bay để quản lý. Hai ID không được sử dụng lẫn nhau.
 ## 3. Danh sách route chi tiết
 ### 3.1. Public & Authentication
 
@@ -103,7 +103,7 @@ Có thể lưu điều kiện tìm chuyến bay trên URL:
 ```
 Cách này cho phép người dùng tải lại trang hoặc chia sẻ liên kết mà vẫn giữ được điều kiện tìm kiếm.
 Danh sách kết quả phải lấy từ `GET /search/flights`; sân bay trong bộ lọc và tên thành phố trên kết quả lấy từ `GET /airports`. Không dùng danh sách chuyến bay hardcode hoặc dữ liệu mẫu làm kết quả thay thế. Khi API trả danh sách rỗng, hiển thị trạng thái không có lịch bay phù hợp và cho phép xóa bộ lọc để xem các lịch bay hiện có trong hệ thống.
-### 3.2. Customer — Đặt vé và thanh toán
+### 3.2. User — Đặt vé và thanh toán
 
 | Frontend Route                    | Chức năng                          | API chính                            | Phân công | Deadline |
 | --------------------------------- | ---------------------------------- | ------------------------------------ | --------- | -------- |
@@ -118,34 +118,34 @@ Danh sách kết quả phải lấy từ `GET /search/flights`; sân bay trong b
 | `/profile/password`               | Đổi mật khẩu                       | `PUT /users/me/password`             | Lâm       | 11/11    |
 | `/profile/linked-accounts`        | Quản lý Google/Facebook liên kết   | `GET /auth/providers`                | Lâm       | 11/11    |
 Lưu ý: `/flights/:scheduleId/passengers` không cần API ghi dữ liệu riêng. Khi người dùng nhập xong hành khách và chọn ghế, frontend sẽ gọi `POST /api/v1/bookings` để tạo booking và giữ ghế.
-### 3.3. Management — STAFF và ADMIN
+### 3.3. Admin — Quản lý vận hành (ADMIN)
 
-| Frontend Route                           | Chức năng                   | Role         | Phân công | Phân công |
+| Frontend Route                           | Chức năng                   | Role         | Phân công | Deadline  |
 | ---------------------------------------- | --------------------------- | ------------ | --------- | --------- |
-| `/management/aircrafts`                  | Danh sách máy bay           | ADMIN, STAFF | Nhi       | 13/11     |
-| `/management/aircrafts/:id`              | Chi tiết máy bay            | ADMIN, STAFF | Nhi       | 13/11     |
-| `/management/aircrafts/:id/seats`        | Xem sơ đồ ghế vật lý        | ADMIN, STAFF | Nhi       | 13/11     |
-| `/management/aircrafts/new`              | Thêm máy bay                | ADMIN        | Nhi       | 13/11     |
-| `/management/aircrafts/:id/edit`         | Cập nhật máy bay            | ADMIN        | Nhi       | 13/11     |
-| `/management/airports`                   | Danh sách sân bay           | ADMIN, STAFF | Tín       | 13/11     |
-| `/management/airports/:id`               | Chi tiết sân bay            | ADMIN, STAFF | Tín       | 13/11     |
-| `/management/airports/new`               | Thêm sân bay                | ADMIN        | Tín       | 13/11     |
-| `/management/airports/:id/edit`          | Cập nhật sân bay            | ADMIN        | Tín       | 13/11     |
-| `/management/flights`                    | Danh sách tuyến bay         | ADMIN, STAFF | Tín       | 13/11     |
-| `/management/flights/:id`                | Chi tiết tuyến bay          | ADMIN, STAFF | Tín       | 13/11     |
-| `/management/flights/new`                | Thêm tuyến bay              | ADMIN        | Tín       | 13/11     |
-| `/management/flights/:id/edit`           | Cập nhật tuyến bay          | ADMIN        | Tín       | 13/11     |
-| `/management/flight-schedules`           | Danh sách lịch bay          | ADMIN, STAFF | Tín       | 13/11     |
-| `/management/flight-schedules/:id`       | Chi tiết lịch bay           | ADMIN, STAFF | Tín       | 13/11     |
-| `/management/flight-schedules/new`       | Tạo lịch bay                | ADMIN        | Tín       | 13/11     |
-| `/management/flight-schedules/:id/edit`  | Sửa lịch bay                | ADMIN        | Tín       | 13/11     |
-| `/management/flight-schedules/:id/seats` | Ghế và giá vé theo lịch bay | ADMIN, STAFF | Tín       | 13/11     |
-| `/management/bookings`                   | Booking toàn hệ thống       | ADMIN, STAFF | Nghiệp    | 15/11     |
-| `/management/bookings/:id`               | Chi tiết booking            | ADMIN, STAFF | Nghiệp    | 15/11     |
-| `/management/payments`                   | Danh sách thanh toán        | ADMIN, STAFF | Nghiệp    | 15/11     |
-| `/management/payments/:id`               | Chi tiết giao dịch          | ADMIN, STAFF | Nghiệp    | 15/11     |
-STAFF được xem và thực hiện những thao tác nghiệp vụ mà backend cấp phép. Không nên hiển thị chức năng thêm, sửa hoặc xóa dành riêng cho ADMIN.
-### 3.4. Admin — Quản lý người dùng và phân quyền
+| `/admin/aircrafts`                  | Danh sách máy bay           | ADMIN | Nhi       | 13/11     |
+| `/admin/aircrafts/:id`              | Chi tiết máy bay            | ADMIN | Nhi       | 13/11     |
+| `/admin/aircrafts/:id/seats`        | Xem sơ đồ ghế vật lý        | ADMIN | Nhi       | 13/11     |
+| `/admin/aircrafts/new`              | Thêm máy bay                | ADMIN        | Nhi       | 13/11     |
+| `/admin/aircrafts/:id/edit`         | Cập nhật máy bay            | ADMIN        | Nhi       | 13/11     |
+| `/admin/airports`                   | Danh sách sân bay           | ADMIN | Tín       | 13/11     |
+| `/admin/airports/:id`               | Chi tiết sân bay            | ADMIN | Tín       | 13/11     |
+| `/admin/airports/new`               | Thêm sân bay                | ADMIN        | Tín       | 13/11     |
+| `/admin/airports/:id/edit`          | Cập nhật sân bay            | ADMIN        | Tín       | 13/11     |
+| `/admin/flights`                    | Danh sách tuyến bay         | ADMIN | Tín       | 13/11     |
+| `/admin/flights/:id`                | Chi tiết tuyến bay          | ADMIN | Tín       | 13/11     |
+| `/admin/flights/new`                | Thêm tuyến bay              | ADMIN        | Tín       | 13/11     |
+| `/admin/flights/:id/edit`           | Cập nhật tuyến bay          | ADMIN        | Tín       | 13/11     |
+| `/admin/flight-schedules`           | Danh sách lịch bay          | ADMIN | Tín       | 13/11     |
+| `/admin/flight-schedules/:id`       | Chi tiết lịch bay           | ADMIN | Tín       | 13/11     |
+| `/admin/flight-schedules/new`       | Tạo lịch bay                | ADMIN        | Tín       | 13/11     |
+| `/admin/flight-schedules/:id/edit`  | Sửa lịch bay                | ADMIN        | Tín       | 13/11     |
+| `/admin/flight-schedules/:id/seats` | Ghế và giá vé theo lịch bay | ADMIN | Tín       | 13/11     |
+| `/admin/bookings`                   | Booking toàn hệ thống       | ADMIN | Nghiệp    | 15/11     |
+| `/admin/bookings/:id`               | Chi tiết booking            | ADMIN | Nghiệp    | 15/11     |
+| `/admin/payments`                   | Danh sách thanh toán        | ADMIN | Nghiệp    | 15/11     |
+| `/admin/payments/:id`               | Chi tiết giao dịch          | ADMIN | Nghiệp    | 15/11     |
+Toàn bộ route `/admin/*` chỉ dành cho `ADMIN`. `USER` sử dụng các trang công khai và các route đặt vé cá nhân; không truy cập giao diện quản trị.
+### 3.4. Admin — Quản lý người dùng và phân quyền (cùng khu vực `/admin`)
 
 | Frontend Route          | Chức năng             | API chính         | Phân công | Deadline |
 | ----------------------- | --------------------- | ----------------- | --------- | -------- |
@@ -156,12 +156,13 @@ STAFF được xem và thực hiện những thao tác nghiệp vụ mà backend
 | `/admin/roles`          | Xem danh sách vai trò | `GET /roles`      | Lâm       | 15/11    |
 Trang chi tiết người dùng còn có các thao tác thay đổi trạng thái, gán và gỡ vai trò, thông qua các API `PATCH /users/{id}/status`, `POST /users/{id}/roles` và `DELETE /users/{id}/roles/{roleId}`.
 Không cần tạo mỗi thao tác thành một route riêng; có thể sử dụng `Modal`, `Drawer` hoặc form ngay trong trang chi tiết.
-### 4. Phân quyền truy cập Route
+## 4. Phân quyền truy cập Route
 ### 4.1. Quy tắc phân quyền
-Hệ thống Airline Booking System có ba vai trò chính:
-- `CUSTOMER`: Tìm kiếm chuyến bay, đặt vé, thanh toán, xem và quản lý booking cá nhân.
-- `STAFF`: Xem thông tin vận hành, lịch bay, máy bay, booking và giao dịch; thực hiện những thao tác được backend cho phép.
-- `ADMIN`: Quản lý toàn bộ hệ thống, bao gồm tài khoản, sân bay, máy bay, tuyến bay, lịch bay và phân quyền.
+Hệ thống Airline Booking System có hai vai trò chính:
+- `USER`: Tìm kiếm chuyến bay, đặt vé, thanh toán, xem và quản lý booking cá nhân.
+- `ADMIN`: Quản lý toàn bộ hệ thống, bao gồm tài khoản, sân bay, máy bay, tuyến bay, lịch bay, booking, thanh toán và phân quyền.
+
+Quy ước: `USER` là vai trò người đặt vé; vai trò nhân viên đã được loại bỏ khỏi thiết kế. Cần đảm bảo backend, JWT, dữ liệu role và tài khoản hiện có được cập nhật đồng bộ. Tài liệu này dùng chính xác hai mã role `USER` và `ADMIN`.
 Frontend sử dụng React Router để kiểm soát quyền truy cập các trang.
 Quy ước:
 
@@ -171,19 +172,20 @@ Quy ước:
 |Login|Chuyển hướng đến `/login`|
 |Forbidden|Chuyển hướng đến `/forbidden`|
 |Redirect|Chuyển hướng đến trang phù hợp nếu đã đăng nhập|
-##### 4.2. Bảng phân quyền tổng quát
+### 4.2. Bảng phân quyền tổng quát
 
-|Loại Route|Chưa đăng nhập|CUSTOMER|STAFF|ADMIN|
-|---|---|---|---|---|
-|Public|Cho phép|Cho phép|Cho phép|Cho phép|
-|Authentication|Cho phép|Redirect|Redirect|Redirect|
-|Customer Booking|Login|Cho phép|Forbidden*|Forbidden*|
-|Profile|Login|Cho phép|Cho phép|Cho phép|
-|Management Read|Login|Forbidden|Cho phép|Cho phép|
-|Management Admin Actions|Login|Forbidden|Forbidden|Cho phép|
-|Admin Users & Roles|Login|Forbidden|Forbidden|Cho phép|
-STAFF hoặc ADMIN vẫn có thể truy cập Customer Booking nếu tài khoản đồng thời có role `CUSTOMER`. Bảng thể hiện các trường hợp tài khoản chỉ có một role.
-##### 4.3. PublicRoute — Các trang công khai
+|Loại Route|Chưa đăng nhập|USER|ADMIN|
+|---|---|---|---|
+|Public|Cho phép|Cho phép|Cho phép|
+|Authentication|Cho phép|Redirect|Redirect|
+|User Booking|Login|Cho phép|Forbidden*|
+|Profile|Login|Cho phép|Cho phép|
+|Admin Read|Login|Forbidden|Cho phép|
+|Admin Actions|Login|Forbidden|Cho phép|
+|Admin Users & Roles|Login|Forbidden|Cho phép|
+
+*Bảng thể hiện các trường hợp tài khoản chỉ có một role. Nếu hệ thống hỗ trợ tài khoản đồng thời có cả `USER` và `ADMIN`, quyền đặt vé cá nhân có thể được cấp khi có `USER`; backend vẫn phải kiểm tra quyền sở hữu booking.*
+### 4.3. PublicRoute — Các trang công khai
 Quy tắc: Không yêu cầu đăng nhập. Tất cả người dùng đều được phép truy cập.
 
 | Route                        | Chức năng                          |
@@ -200,7 +202,7 @@ Quy tắc triển khai:
 3. Người dùng chưa đăng nhập vẫn có thể tìm kiếm chuyến bay và xem ghế.
 4. Thao tác chọn ghế trên giao diện chưa tạo booking hoặc giữ ghế trong database.
 5. Khi người dùng thực hiện đặt vé, nếu chưa đăng nhập thì chuyển đến `/login`.
-6. Nếu người dùng đã đăng nhập và có role `CUSTOMER`, cho phép tiếp tục quy trình đặt vé.
+6. Nếu người dùng đã đăng nhập và có role `USER`, cho phép tiếp tục quy trình đặt vé.
 Ví dụ:
 ```
 User chưa đăng nhập
@@ -218,7 +220,7 @@ User chưa đăng nhập
 Bấm "Tiếp tục đặt vé"
     |
     v
-Kiểm tra đăng nhập và role CUSTOMER
+Kiểm tra đăng nhập và role USER
     |
     ├── Hợp lệ
     |      |
@@ -230,12 +232,12 @@ Kiểm tra đăng nhập và role CUSTOMER
     |      v
     |   /login
     |
-    └── Không có role CUSTOMER
+    └── Không có role USER
            |
            v
         /forbidden
 ```
-##### 4.4. GuestRoute — Đăng nhập và đăng ký
+### 4.4. GuestRoute — Đăng nhập và đăng ký
 Quy tắc: Chỉ dành cho người dùng chưa đăng nhập.
 
 |Route|Chức năng|
@@ -251,13 +253,12 @@ Quy tắc triển khai:
 
 |Role|Trang mặc định sau đăng nhập|
 |---|---|
-|CUSTOMER|`/`|
-|STAFF|`/management/flight-schedules`|
-|ADMIN|`/management/flight-schedules`|
+|USER|`/`|
+|ADMIN|`/admin/flight-schedules`|
 Đây là quy tắc điều hướng đề xuất của frontend, không phải yêu cầu bắt buộc từ API.
 Ví dụ:
 ```
-CUSTOMER đã đăng nhập
+USER đã đăng nhập
          |
          v
       /login
@@ -266,20 +267,20 @@ CUSTOMER đã đăng nhập
    Redirect đến /
 ```
 Route `/auth/callback` không nên xử lý như trang GuestRoute thông thường. Đây là route kỹ thuật phục vụ hoàn tất xác thực OAuth2 và cần triển khai theo phương thức callback mà backend thống nhất.
-##### 4.5. Customer Booking — Đặt vé và thanh toán
-Quy tắc: Phải đăng nhập và có role `CUSTOMER`.
+### 4.5. User Booking — Đặt vé và thanh toán
+Quy tắc: Phải đăng nhập và có role `USER`.
 
 |Route|Chức năng|Điều kiện|
 |---|---|---|
-|`/flights/:scheduleId/passengers`|Nhập thông tin hành khách|CUSTOMER|
+|`/flights/:scheduleId/passengers`|Nhập thông tin hành khách|USER|
 |`/bookings/:bookingId`|Chi tiết booking cá nhân|OWNER|
 |`/bookings/:bookingId/checkout`|Thanh toán booking|OWNER|
 |`/bookings/:bookingId/payments`|Lịch sử thanh toán booking|OWNER|
-|`/my-bookings`|Lịch sử đặt vé cá nhân|CUSTOMER|
+|`/my-bookings`|Lịch sử đặt vé cá nhân|USER|
 Quy tắc triển khai:
 1. Kiểm tra người dùng đã đăng nhập hay chưa.
 2. Nếu chưa đăng nhập, chuyển hướng đến `/login`.
-3. Nếu đã đăng nhập nhưng không có role `CUSTOMER`, chuyển đến `/forbidden`.
+3. Nếu đã đăng nhập nhưng không có role `USER`, chuyển đến `/forbidden`.
 4. Nếu hợp lệ, cho phép truy cập route và gọi API tương ứng.
 5. Với các route có `bookingId`, backend phải kiểm tra người dùng có quyền truy cập booking đó hay không.
 6. Không cho phép người dùng xem booking của người khác bằng cách thay đổi `bookingId` trên URL.
@@ -287,14 +288,14 @@ Quy tắc triển khai:
 8. Nếu booking đã `CONFIRMED`, `CANCELLED` hoặc `EXPIRED`, không cho phép khởi tạo thanh toán mới.
 Ví dụ:
 ```
-CUSTOMER truy cập
+USER truy cập
 /bookings/123/checkout
           |
           v
 Kiểm tra đăng nhập
           |
           v
-Kiểm tra role CUSTOMER
+Kiểm tra role USER
           |
           v
 GET /api/v1/bookings/123
@@ -319,8 +320,8 @@ Backend kiểm tra OWNER
                         v
                  Thông báo trạng thái
 ```
-Lưu ý: API `GET /bookings/{id}` cũng cho phép STAFF và ADMIN theo tài liệu backend. Tuy nhiên, frontend nên sử dụng `/management/bookings/:id` cho nhân viên và quản trị viên thay vì cho họ truy cập trực tiếp luồng thanh toán của CUSTOMER.
-##### 4.6. Profile — Quản lý tài khoản cá nhân
+Lưu ý: `ADMIN` xem booking toàn hệ thống qua `/admin/bookings/:id`, không sử dụng luồng thanh toán cá nhân của `USER`. Backend phải phân biệt quyền quản trị và quyền sở hữu booking.
+### 4.6. Profile — Quản lý tài khoản cá nhân
 Quy tắc: Tất cả tài khoản đã đăng nhập đều được truy cập.
 
 |Route|Chức năng|Role|
@@ -337,47 +338,47 @@ Quy tắc triển khai:
 5. Không cho phép chỉnh sửa thông tin của tài khoản khác thông qua trang Profile.
 6. Sử dụng `GET /api/v1/auth/me` để lấy thông tin tài khoản.
 7. Các thao tác liên kết hoặc hủy liên kết tài khoản phải tuân theo quy tắc của backend.
-##### 4.7. Management Read — Xem thông tin quản lý
-Quy tắc: Phải đăng nhập và có ít nhất một trong hai role `STAFF` hoặc `ADMIN`.
-
-|Route|Chức năng|
-|---|---|
-|`/management/airports`|Danh sách sân bay|
-|`/management/airports/:id`|Chi tiết sân bay|
-|`/management/aircrafts`|Danh sách máy bay|
-|`/management/aircrafts/:id`|Chi tiết máy bay|
-|`/management/aircrafts/:id/seats`|Danh sách ghế vật lý|
-|`/management/flights`|Danh sách tuyến bay|
-|`/management/flights/:id`|Chi tiết tuyến bay|
-|`/management/flight-schedules`|Danh sách lịch bay|
-|`/management/flight-schedules/:id`|Chi tiết lịch bay|
-|`/management/flight-schedules/:id/seats`|Danh sách ghế theo lịch bay|
-|`/management/bookings`|Danh sách booking toàn hệ thống|
-|`/management/bookings/:id`|Chi tiết booking|
-|`/management/payments`|Danh sách giao dịch|
-|`/management/payments/:id`|Chi tiết giao dịch|
-Quy tắc triển khai:
-1. Kiểm tra người dùng đã đăng nhập.
-2. Nếu chưa đăng nhập, chuyển đến `/login`.
-3. Nếu người dùng có `STAFF` hoặc `ADMIN`, cho phép truy cập.
-4. Nếu chỉ có `CUSTOMER`, chuyển đến `/forbidden`.
-5. Các trang danh sách được phép thực hiện tìm kiếm, lọc, sắp xếp và phân trang theo API hỗ trợ.
-6. Không tự động hiển thị nút thêm hoặc chỉnh sửa cho STAFF nếu chức năng đó chỉ cho phép ADMIN.
-7. Riêng chức năng thay đổi trạng thái lịch bay, cả STAFF và ADMIN đều có quyền theo tài liệu API.
-Ngoại lệ: Các API `GET /airports` và `GET /airports/{id}` là PUBLIC. Việc giới hạn các trang `/management/airports` cho STAFF và ADMIN là quy tắc giao diện quản trị, không phải giới hạn từ backend.
-##### 4.8. Management Admin Actions — Thêm và chỉnh sửa dữ liệu quản lý
+### 4.7. Admin Read — Xem dữ liệu trong khu vực quản trị
 Quy tắc: Phải đăng nhập và có role `ADMIN`.
 
 |Route|Chức năng|
 |---|---|
-|`/management/airports/new`|Thêm sân bay|
-|`/management/airports/:id/edit`|Chỉnh sửa sân bay|
-|`/management/aircrafts/new`|Thêm máy bay|
-|`/management/aircrafts/:id/edit`|Chỉnh sửa máy bay|
-|`/management/flights/new`|Thêm tuyến bay|
-|`/management/flights/:id/edit`|Chỉnh sửa tuyến bay|
-|`/management/flight-schedules/new`|Tạo lịch bay|
-|`/management/flight-schedules/:id/edit`|Chỉnh sửa lịch bay|
+|`/admin/airports`|Danh sách sân bay|
+|`/admin/airports/:id`|Chi tiết sân bay|
+|`/admin/aircrafts`|Danh sách máy bay|
+|`/admin/aircrafts/:id`|Chi tiết máy bay|
+|`/admin/aircrafts/:id/seats`|Danh sách ghế vật lý|
+|`/admin/flights`|Danh sách tuyến bay|
+|`/admin/flights/:id`|Chi tiết tuyến bay|
+|`/admin/flight-schedules`|Danh sách lịch bay|
+|`/admin/flight-schedules/:id`|Chi tiết lịch bay|
+|`/admin/flight-schedules/:id/seats`|Danh sách ghế theo lịch bay|
+|`/admin/bookings`|Danh sách booking toàn hệ thống|
+|`/admin/bookings/:id`|Chi tiết booking|
+|`/admin/payments`|Danh sách giao dịch|
+|`/admin/payments/:id`|Chi tiết giao dịch|
+Quy tắc triển khai:
+1. Kiểm tra người dùng đã đăng nhập.
+2. Nếu chưa đăng nhập, chuyển đến `/login`.
+3. Nếu người dùng có `ADMIN`, cho phép truy cập.
+4. Nếu chỉ có `USER`, chuyển đến `/forbidden`.
+5. Các trang danh sách được phép thực hiện tìm kiếm, lọc, sắp xếp và phân trang theo API hỗ trợ.
+6. Các nút chỉnh sửa và thao tác nghiệp vụ chỉ hiển thị theo quyền `ADMIN` và trạng thái tài nguyên.
+7. Thao tác thay đổi trạng thái lịch bay chỉ cho phép `ADMIN` theo thiết kế hai vai trò; quyền backend tương ứng phải được cập nhật.
+Ngoại lệ: Các API `GET /airports` và `GET /airports/{id}` là PUBLIC. Việc giới hạn các trang `/admin/airports` cho ADMIN là quy tắc giao diện quản trị, không phải giới hạn từ backend.
+### 4.8. Admin Actions — Thêm và chỉnh sửa dữ liệu trong khu vực quản trị
+Quy tắc: Phải đăng nhập và có role `ADMIN`.
+
+|Route|Chức năng|
+|---|---|
+|`/admin/airports/new`|Thêm sân bay|
+|`/admin/airports/:id/edit`|Chỉnh sửa sân bay|
+|`/admin/aircrafts/new`|Thêm máy bay|
+|`/admin/aircrafts/:id/edit`|Chỉnh sửa máy bay|
+|`/admin/flights/new`|Thêm tuyến bay|
+|`/admin/flights/:id/edit`|Chỉnh sửa tuyến bay|
+|`/admin/flight-schedules/new`|Tạo lịch bay|
+|`/admin/flight-schedules/:id/edit`|Chỉnh sửa lịch bay|
 Ngoài các route trên, một số thao tác không cần route riêng nhưng vẫn yêu cầu `ADMIN`:
 
 |Thao tác|API|
@@ -392,12 +393,12 @@ Quy tắc triển khai:
 1. Kiểm tra người dùng đã đăng nhập.
 2. Nếu chưa đăng nhập, chuyển đến `/login`.
 3. Nếu có role `ADMIN`, cho phép truy cập.
-4. Nếu chỉ có role `CUSTOMER` hoặc `STAFF`, chuyển đến `/forbidden`.
+4. Nếu chỉ có role `USER`, chuyển đến `/forbidden`.
 5. Chỉ hiển thị các nút Create, Edit, Cancel hoặc Update Price nếu người dùng có quyền thực hiện.
 6. Khi cập nhật dữ liệu, frontend phải xử lý validation và lỗi nghiệp vụ từ backend.
 7. Không cho phép thao tác vượt quá trạng thái nghiệp vụ hợp lệ của tài nguyên.
-Ngoại lệ: `PATCH /api/v1/flight-schedules/{id}/status` cho phép cả `STAFF` và `ADMIN`. Chức năng này cần một quyền riêng, không đặt chung vào nhóm chỉ dành cho ADMIN.
-##### 4.9. Admin Users & Roles — Quản lý tài khoản và vai trò
+`PATCH /api/v1/flight-schedules/{id}/status` được quy định chỉ dành cho `ADMIN` trong thiết kế mới. Cần cập nhật chính sách phân quyền backend nếu API hiện tại vẫn cấp quyền cho vai trò cũ.
+### 4.9. Admin Users & Roles — Quản lý tài khoản và vai trò
 Quy tắc: Chỉ người dùng có role `ADMIN` được truy cập.
 
 |Route|Chức năng|
@@ -415,7 +416,7 @@ Quy tắc triển khai:
 4. Cho phép quản lý tài khoản và phân quyền theo API.
 5. Không cho phép cấp quyền bằng cách tự chỉnh sửa dữ liệu role ở frontend.
 6. Không cho phép thực hiện thao tác trái với quy tắc nghiệp vụ, chẳng hạn gỡ vai trò ADMIN cuối cùng nếu backend đang áp dụng chính sách bảo vệ này.
-##### 4.10. System Routes — Các route đặc biệt
+### 4.10. System Routes — Các route đặc biệt
 
 |Route|Quy tắc|
 |---|---|
@@ -424,16 +425,16 @@ Quy tắc triển khai:
 |`/auth/callback`|Xử lý callback xác thực từ OAuth2|
 |`/payment/result`|Tiếp nhận kết quả điều hướng thanh toán, xác minh bằng backend|
 `/payment/result` không được dựa vào query parameters hoặc thông báo từ trình duyệt để kết luận thanh toán thành công. Trạng thái chính thức phải được xác nhận từ backend.
-#### 4.11. Bảng áp dụng Guard cho từng nhóm Route
+### 4.11. Bảng áp dụng Guard cho từng nhóm Route
 
 |Nhóm|Guard cần áp dụng|Allowed Roles|
 |---|---|---|
 |Public|Không cần Guard|Tất cả|
 |Authentication|`GuestRoute`|Chưa đăng nhập|
-|Customer Booking|`ProtectedRoute` + `RoleGuard`|CUSTOMER|
+|User Booking|`ProtectedRoute` + `RoleGuard`|USER|
 |Profile|`ProtectedRoute`|Mọi role đã đăng nhập|
-|Management Read|`ProtectedRoute` + `RoleGuard`|STAFF, ADMIN|
-|Management Admin Actions|`ProtectedRoute` + `RoleGuard`|ADMIN|
+|Admin Read|`ProtectedRoute` + `RoleGuard`|ADMIN|
+|Admin Actions|`ProtectedRoute` + `RoleGuard`|ADMIN|
 |Admin Users & Roles|`ProtectedRoute` + `RoleGuard`|ADMIN|
 Đối với các booking và payment cá nhân, cần thêm kiểm tra Ownership ở backend, không thể chỉ sử dụng React Router Guard.
 ## 5. Luồng điều hướng nghiệp vụ
@@ -466,9 +467,9 @@ Quy tắc triển khai:
 |7|Lỗi kết nối khi thanh toán|Không nhận được phản hồi từ backend|Kiểm tra lại trạng thái payment trước khi cho phép gửi yêu cầu thanh toán mới, tránh thanh toán trùng|
 |8|Người dùng tải lại trang|Người dùng refresh trong quá trình đặt vé|Khôi phục dữ liệu tạm nếu còn hợp lệ và kiểm tra lại trạng thái booking, ghế từ backend|
 Lưu ý triển khai: Các bước chọn ghế và nhập hành khách có thể lưu dữ liệu tạm trên frontend, nhưng trạng thái ghế, booking và payment phải luôn được backend xác nhận. Frontend không được tự quyết định booking đã thành công chỉ dựa vào dữ liệu cục bộ hoặc việc chuyển hướng đến trang kết quả thanh toán.
-### 5.2. Quản lý máy bay
+### 5.3. Quản lý máy bay
 ```
-/management/aircrafts
+/admin/aircrafts
          |
          ├── /new
          |      └── POST /aircrafts
@@ -485,6 +486,7 @@ Lưu ý triển khai: Các bước chọn ghế và nhập hành khách có th�
 ```
 Các chức năng này cần phân biệt ghế vật lý (`aircraft_seats`) và ghế được mở bán cho từng lịch bay (`flight_seats`). Việc cập nhật giá vé nằm ở module Flight Schedule, không nằm ở module Aircraft.
 ## 6. Thiết kế React Router
+Route cha `/admin` sử dụng `ProtectedRoute` + `RoleGuard` (`ADMIN`) và `AdminLayout` để hiển thị các route con bằng `<Outlet />`. Khi truy cập `/admin`, đề xuất chuyển hướng đến `/admin/flight-schedules`.
 ### 6.1. Cấu trúc thư mục đề xuất
 ```
 src/
@@ -500,8 +502,8 @@ src/
 │   └── layouts/
 │       ├── PublicLayout.tsx
 │       ├── AuthLayout.tsx
-│       ├── CustomerLayout.tsx
-│       └── ManagementLayout.tsx
+│       ├── UserLayout.tsx
+│       └── AdminLayout.tsx
 │
 ├── features/
 │   ├── auth/
@@ -537,15 +539,14 @@ export const ROUTES = {
   CHECKOUT: "/bookings/:bookingId/checkout",
   PAYMENT_RESULT: "/payment/result",
   PROFILE: "/profile",
-  MANAGEMENT: {
-    AIRCRAFTS: "/management/aircrafts",
-    AIRPORTS: "/management/airports",
-    FLIGHTS: "/management/flights",
-    FLIGHT_SCHEDULES: "/management/flight-schedules",
-    BOOKINGS: "/management/bookings",
-    PAYMENTS: "/management/payments",
-  },
   ADMIN: {
+    ROOT: "/admin",
+    AIRCRAFTS: "/admin/aircrafts",
+    AIRPORTS: "/admin/airports",
+    FLIGHTS: "/admin/flights",
+    FLIGHT_SCHEDULES: "/admin/flight-schedules",
+    BOOKINGS: "/admin/bookings",
+    PAYMENTS: "/admin/payments",
     USERS: "/admin/users",
     ROLES: "/admin/roles",
   },
@@ -564,7 +565,7 @@ export const routeTo = {
   checkout: (bookingId: string) =>
     `/bookings/${bookingId}/checkout`,
   aircraftDetail: (id: string) =>
-    `/management/aircrafts/${id}`,
+    `/admin/aircrafts/${id}`,
 };
 ```
 ### 6.3. Quy tắc sử dụng Layout
@@ -573,8 +574,8 @@ export const routeTo = {
 | ------------------ | ---------------------------------------------- | ------------------------------------ |
 | `PublicLayout`     | Trang chủ, tìm chuyến bay, thông tin công khai | Header, Footer, Content              |
 | `AuthLayout`       | Login, Register                                | Form đăng nhập/đăng ký               |
-| `CustomerLayout`   | Booking, Profile, Checkout                     | Header, Navigation, Content          |
-| `ManagementLayout` | Quản trị và vận hành                           | Sidebar, Header, Breadcrumb, Content |
+| `UserLayout`   | Booking, Profile, Checkout                     | Header, Navigation, Content          |
+| `AdminLayout` | Toàn bộ `/admin/*`: vận hành, tài khoản, phân quyền                           | Sidebar, Header, Breadcrumb, Content |
 Có thể dùng `ProtectedRoute` và `RoleGuard` với React Router để đặt điều kiện truy cập tại layout cha, sau đó render các route con thông qua `<Outlet />`.
 ## 7. Quy tắc xử lý điều hướng và trạng thái
 ### 7.1. Trường hợp chưa đăng nhập
@@ -612,24 +613,25 @@ Phân quyền phía frontend chỉ phục vụ trải nghiệm người dùng. B
 | Người dùng và role             | Auth state + `GET /auth/me`    |
 Quan trọng: Ghế được chọn trên frontend chưa có nghĩa là ghế đã được giữ. Backend chỉ chính thức giữ ghế khi `POST /api/v1/bookings` thành công.
 ## 8. Các điểm API cần xác nhận trước khi triển khai
-Sau khi đối chiếu tài liệu API, có một số điểm cần làm rõ:
+Sau khi đối chiếu tài liệu API, có một số điểm cần làm rõ (bao gồm việc đồng bộ hai role mới):
 
 | Vấn đề                       | Chi tiết                                                                                |
 | ---------------------------- | --------------------------------------------------------------------------------------- |
+| Đồng bộ phân quyền          | Backend/JWT/DB/API phải chỉ sử dụng `USER` và `ADMIN`; thu hồi quyền vai trò cũ, rà soát endpoint lịch bay và đặt vé |
 | Cập nhật User                | Danh sách API ghi `PUT /users/{id}`, ví dụ chi tiết lại dùng `PATCH /users/{id}`        |
 | Cập nhật Airport             | Danh sách ghi `PUT /airports/{id}`, ví dụ ghi `PATCH /airports/{id}`                    |
 | Thanh toán VNPay             | Danh sách API ghi webhook VNPay bằng `GET`, phần mô tả lại ghi `POST`                   |
 | OAuth2 callback              | Chưa xác định cách frontend nhận phiên xác thực sau callback                            |
 | Kết quả thanh toán           | Chưa quy định rõ URL frontend nhận redirect và định danh giao dịch                      |
 | Đổi mật khẩu, cập nhật hồ sơ | Có endpoint nhưng cần xác nhận DTO request/response                                     |
-| Customer booking             | Chưa có API riêng cho bước nhập hành khách; không phải vấn đề nếu dùng `POST /bookings` |
+| User booking             | Chưa có API riêng cho bước nhập hành khách; không phải vấn đề nếu dùng `POST /bookings` |
 | Ticket                       | API nhắc đến phát hành vé nhưng chưa mô tả module Ticket                                |
 Đây là những điểm cần xác nhận với backend, không nên tự giả định endpoint mới trong frontend.
 ## 9. Checklist hoàn thành DOC 03
 Tiến độ tài liệu
-8/10
-Xác định sitemap đầy đủ theo 9 module
-Phân loại Public, Customer, Staff, Admin
+8/10 (theo trạng thái bản gốc; cần xác nhận các điểm API còn mở)
+Xác định sitemap đầy đủ theo 9 module và thống nhất mọi màn hình quản trị dưới `/admin/*`
+Phân loại Public, User, Admin
 Xác định URL và tham số động cho từng màn hình
 Mapping frontend route với backend API
 Thiết kế luồng tìm kiếm và đặt vé

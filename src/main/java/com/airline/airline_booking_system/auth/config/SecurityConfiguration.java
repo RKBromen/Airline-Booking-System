@@ -73,6 +73,12 @@ public class SecurityConfiguration {
                                                 .hasAnyRole("ADMIN", "STAFF")
                                                 .requestMatchers("/api/v1/aircrafts", "/api/v1/aircrafts/**")
                                                 .hasRole("ADMIN")
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/flights", "/api/v1/flights/**",
+                                                                "/api/v1/flight-schedules", "/api/v1/flight-schedules/**")
+                                                .permitAll()
+                                                .requestMatchers("/api/v1/flights", "/api/v1/flights/**",
+                                                                "/api/v1/flight-schedules", "/api/v1/flight-schedules/**")
+                                                .hasRole("ADMIN")
                                                 .requestMatchers("/api/v1/admin/bookings/**",
                                                                 "/api/v1/admin/payments/**")
                                                 .hasAnyRole("ADMIN", "STAFF")
