@@ -55,6 +55,11 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public PageResponse<UserResponse> list(Users.UserStatus status, int page, int size, String sort) {
+        return list(status, null, page, size, sort);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<UserResponse> list(Users.UserStatus status, String role, int page, int size, String sort) {
         if (page < 0 || size < 1 || size > 100) throw new IllegalArgumentException("Invalid page or size");
         String property = switch (sort == null ? "createdAt" : sort) {
             case "email" -> "email";
@@ -63,7 +68,10 @@ public class UserService {
             default -> throw new IllegalArgumentException("Unsupported sort field");
         };
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, property));
-        Page<Users> result = status == null ? users.findAll(pageable) : users.findAllByStatus(status, pageable);
+        String roleFilter = role == null || role.isBlank() ? null : role.trim().toUpperCase(Locale.ROOT);
+        Page<Users> result = roleFilter == null
+                ? (status == null ? users.findAll(pageable) : users.findAllByStatus(status, pageable))
+                : users.findAllFiltered(status, roleFilter, pageable);
         return new PageResponse<>(result.getContent().stream().map(this::toResponse).toList(), page, size,
                 result.getTotalElements(), result.getTotalPages());
     }

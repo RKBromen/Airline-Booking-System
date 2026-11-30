@@ -23,6 +23,7 @@ export interface UserStatusRequest { status: UserStatus }
 export interface ChangePasswordRequest { currentPassword: string; newPassword: string }
 export interface UserListParams extends PageParams {
   status?: UserStatus
+  role?: Role
   sort?: 'createdAt' | 'email' | 'fullName'
 }
 export interface AssignRoleRequest { roleId: string }

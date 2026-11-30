@@ -35,9 +35,10 @@ public class UserController {
 
     @GetMapping
     public PageResponse<UserResponse> list(@RequestParam(required = false) Users.UserStatus status,
+            @RequestParam(required = false) String role,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "createdAt") String sort) {
-        return userService.list(status, page, size, sort);
+        return userService.list(status, role, page, size, sort);
     }
 
     @GetMapping("/{id}")
