@@ -10,13 +10,13 @@ export function PublicLayout() {
   const { message } = App.useApp()
   const accountMenuItems = auth.isAuthenticated
     ? [
-        { key: 'profile', label: <Link to={ROUTES.PROFILE}>Tài khoản</Link> },
-        { key: 'logout', label: 'Đăng xuất', disabled: logout.isPending, danger: true },
-      ]
+      { key: 'profile', label: <Link to={ROUTES.PROFILE}>Tài khoản</Link> },
+      { key: 'logout', label: 'Đăng xuất', disabled: logout.isPending, danger: true },
+    ]
     : [
-        { key: 'login', label: <Link to={ROUTES.LOGIN}>Đăng nhập</Link> },
-        { key: 'register', label: <Link to={ROUTES.REGISTER}>Đăng ký</Link> },
-      ]
+      { key: 'login', label: <Link to={ROUTES.LOGIN}>Đăng nhập</Link> },
+      { key: 'register', label: <Link to={ROUTES.REGISTER}>Đăng ký</Link> },
+    ]
   const handleAccountMenuClick = ({ key }: { key: string }) => {
     if (key === 'logout') logout.mutate(undefined, {
       onError: () => { void message.error('Đã thoát trên trình duyệt nhưng chưa thu hồi được phiên trên máy chủ. Vui lòng thử lại khi có kết nối.') },
@@ -36,6 +36,16 @@ export function PublicLayout() {
             <NavLink className="nav-link" to={ROUTES.AIRPORTS}>Sân bay</NavLink>
             {auth.roles.some(role => role === 'ADMIN' || role === 'STAFF') &&
               <NavLink className="nav-link" to={ROUTES.AIRCRAFTS}>Máy bay</NavLink>}
+            {auth.roles.some(role => role === 'ADMIN' || role === 'STAFF') && (
+              <NavLink className="nav-link" to={ROUTES.ADMIN_BOOKINGS}>
+                Booking
+              </NavLink>
+            )}
+            {auth.roles.some(role => role === 'ADMIN' || role === 'STAFF') && (
+              <NavLink className="nav-link" to={ROUTES.ADMIN_PAYMENTS}>
+                Thanh toán
+              </NavLink>
+            )}
             {auth.roles.includes('ADMIN') && <NavLink className="nav-link" to={ROUTES.ADMIN_USERS}>Quản trị</NavLink>}
           </nav>
           <Dropdown className="header-account-menu" trigger={['click']} placement="bottomRight" menu={{ items: accountMenuItems, onClick: handleAccountMenuClick }}>

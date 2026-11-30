@@ -2,6 +2,8 @@ import type { AirportListParams } from '../../features/airports/types/airport.dt
 import type { UserListParams } from '../../features/users/types/user.dto'
 import type { FlightListParams } from '../../features/flights/types/flight.dto'
 import type { FlightSearchParams } from '../../features/flight-search/types/flight-search.dto'
+import type { AdminPaymentListParams } from '../../features/payments/types/payment.dto'
+import type { AdminBookingListParams } from '../../features/bookings/types/booking.dto'
 
 export const queryKeys = {
   auth: { all: ['auth'] as const, me: ['auth', 'me'] as const, providers: ['auth', 'providers'] as const },
@@ -37,9 +39,15 @@ export const queryKeys = {
   bookings: {
     all: ['bookings'] as const, mine: ['bookings', 'me'] as const,
     detail: (id: string) => ['bookings', 'detail', id] as const,
+    admin: (params: AdminBookingListParams) => ['bookings', 'admin', params] as const,
   },
   payments: {
-    all: ['payments'] as const, history: (bookingId: string) => ['payments', 'history', bookingId] as const,
-    detail: (id: string) => ['payments', 'detail', id] as const,
+    all: ['payments'] as const,
+    history: (bookingId: string) =>
+      ['payments', 'history', bookingId] as const,
+    detail: (id: string) =>
+      ['payments', 'detail', id] as const,
+    admin: (params: AdminPaymentListParams) =>
+      ['payments', 'admin', params] as const,
   },
 } as const
