@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ROUTES, routeTo } from '../../../app/router/paths'
 import { useCreateBooking } from '../../bookings/hooks/useCreateBooking'
 import type { CreateBookingRequest } from '../../bookings/types/booking.dto'
+import { ApiRequestError } from '../../../shared/api/apiError'
 import { GENDERS } from '../../bookings/types/booking.enums'
 import type { Gender } from '../../bookings/types/booking.enums'
 import './FlightPassengerPage.css'
@@ -190,7 +191,9 @@ function PassengerForm({ scheduleId, seatIds }: { scheduleId: string, seatIds: s
 
                 {createBooking.isError && (
                     <p className="passenger-error" role="alert">
-                        Không thể tạo booking. Vui lòng thử lại.
+                        {createBooking.error instanceof ApiRequestError
+                            ? createBooking.error.detail
+                            : 'Không thể tạo booking. Vui lòng thử lại.'}
                     </p>
                 )}
 

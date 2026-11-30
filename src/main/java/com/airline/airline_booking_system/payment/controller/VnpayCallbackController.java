@@ -131,6 +131,30 @@ public class VnpayCallbackController {
                 && "00".equals(transactionStatus);
 
         String bookingId = payment.getBookings().getId();
+        boolean customerCancelled = "24".equals(responseCode);
+
+        if (customerCancelled) {
+            VnPayIPNResponse cancellationResult = vnPayIPNService.validateIpn(params);
+            if (!"00".equals(cancellationResult.rspCode())) {
+                return ResponseEntity.badRequest().build();
+            }
+
+            URI seatsUri = UriComponentsBuilder
+                    .fromUriString(frontendUrl)
+                    .pathSegment(
+                            "flights",
+                            payment.getBookings().getFlight_schedules().getId(),
+                            "seats")
+                    .queryParam("payment", "cancelled")
+                    .build()
+                    .encode()
+                    .toUri();
+
+            return ResponseEntity
+                    .status(HttpStatus.FOUND)
+                    .location(seatsUri)
+                    .build();
+        }
 
         URI redirectUri = UriComponentsBuilder
                 .fromUriString(frontendUrl)

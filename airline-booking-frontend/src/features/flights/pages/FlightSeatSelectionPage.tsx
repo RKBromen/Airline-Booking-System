@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Alert, Breadcrumb, Button, Card, Result, Tag } from 'antd'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ErrorMessage } from '../../../components/ui/ErrorMessage'
 import { ApiRequestError } from '../../../shared/api/apiError'
 import { flightSearchApi } from '../../flight-search/api/flight-search.api'
@@ -22,12 +22,15 @@ function seatStatusLabel(status: FlightSeatStatus) {
 export function FlightSeatSelectionPage() {
   const { scheduleId } = useParams()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const paymentCancelled = searchParams.get('payment') === 'cancelled'
   const [selection, setSelection] = useState<{ scheduleId: string; seatIds: string[] } | null>(null)
   const selectedSeatIds = selection && selection.scheduleId === scheduleId ? selection.seatIds : []
   const query = useQuery({
     queryKey: queryKeys.search.seats(scheduleId ?? ''),
     queryFn: () => flightSearchApi.seats(scheduleId ?? ''),
     enabled: Boolean(scheduleId),
+    refetchInterval: 2000,
   })
   const selectedSeats = (query.data?.seats ?? [])
     .filter(seat => seat.status === 'AVAILABLE' && selectedSeatIds.includes(seat.id))
@@ -64,6 +67,14 @@ export function FlightSeatSelectionPage() {
       <p className="muted">Chọn một hoặc nhiều ghế còn trống. Ghế đã đặt hoặc đang được giữ không thể chọn.</p>
     </section>
     <Card>
+      {paymentCancelled && (
+        <Alert
+          type="info"
+          showIcon
+          title="Bạn đã hủy thanh toán. Ghế giữ đã được giải phóng; vui lòng chọn ghế khác hoặc chọn lại ghế còn trống."
+          style={{ marginBottom: 16 }}
+        />
+      )}
       {query.data.seats.length === 0
         ? <Result status="info" title="Chưa có ghế" subTitle="Lịch bay này chưa có dữ liệu ghế." />
         : <>
