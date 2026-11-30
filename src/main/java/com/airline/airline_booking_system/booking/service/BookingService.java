@@ -201,6 +201,10 @@ public class BookingService {
                                                 "Thông tin hành khách không được để trống");
                         }
 
+                        if (!passenger.documentNumber().matches("[0-9]{12}")) {
+                                throw new IllegalArgumentException("CCCD của hàng khách phải đủ 12 chữ số");
+                        }
+
                         LocalDate dateOfBirth;
                         BookingPassengers.Gender gender;
 
@@ -208,6 +212,9 @@ public class BookingService {
                                 dateOfBirth = LocalDate.parse(passenger.dateOfBirth());
                                 gender = BookingPassengers.Gender.valueOf(
                                                 passenger.gender().toUpperCase());
+                                if (dateOfBirth.isAfter(LocalDate.now())) {
+                                        throw new IllegalArgumentException("Ngày sinh không được vượt qua hôm nay");
+                                }
                         } catch (IllegalArgumentException ex) {
                                 throw new IllegalArgumentException(
                                                 "Ngày sinh hoặc giới tính không hợp lệ", ex);

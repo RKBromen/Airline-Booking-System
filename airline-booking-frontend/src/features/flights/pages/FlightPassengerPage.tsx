@@ -6,6 +6,7 @@ import type { CreateBookingRequest } from '../../bookings/types/booking.dto'
 import { GENDERS } from '../../bookings/types/booking.enums'
 import type { Gender } from '../../bookings/types/booking.enums'
 import './FlightPassengerPage.css'
+import axios from 'axios'
 interface Passenger {
     seatId: string
     fullName: string
@@ -190,7 +191,9 @@ function PassengerForm({ scheduleId, seatIds }: { scheduleId: string, seatIds: s
 
                 {createBooking.isError && (
                     <p className="passenger-error" role="alert">
-                        Không thể tạo booking. Vui lòng thử lại.
+                        {axios.isAxiosError(createBooking.error)
+                            ? createBooking.error.response?.data?.message || "Không thể tạo booking."
+                            : createBooking.error.message}
                     </p>
                 )}
 
