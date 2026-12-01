@@ -3,6 +3,7 @@ package com.airline.airline_booking_system.booking.service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.*;
+import org.springframework.beans.factory.annotation.Value;
 
 import com.airline.airline_booking_system.booking.dto.BookedPassengerResponse;
 import com.airline.airline_booking_system.booking.dto.BookingCancelResponse;
@@ -55,12 +57,14 @@ public class BookingService {
         private final FlightRepository flightRepository;
         private final CurrentUserService currentUserService;
         private final OutboxEventService outboxEventService;
+        private final ZoneId flightTimeZone;
 
         public BookingService(BookingRepository bookingRepository,
                         BookingPassengerRepository bookingPassengerRepository,
                         FlightScheduleRepository flightScheduleRepository, FlightSeatRepository flightSeatRepository,
                         FlightRepository flightRepository,
-                        CurrentUserService currentUserService, OutboxEventService outboxEventService) {
+                        CurrentUserService currentUserService, OutboxEventService outboxEventService,
+                        @Value("${app.flight-search.time-zone:Asia/Ho_Chi_Minh}") String flightTimeZone) {
                 this.bookingRepository = bookingRepository;
                 this.bookingPassengerRepository = bookingPassengerRepository;
                 this.flightScheduleRepository = flightScheduleRepository;
@@ -68,6 +72,7 @@ public class BookingService {
                 this.flightRepository = flightRepository;
                 this.currentUserService = currentUserService;
                 this.outboxEventService = outboxEventService;
+                this.flightTimeZone = ZoneId.of(flightTimeZone);
         }
 
         public FlightSchedules getFlightSchedules(String scheduleId) {
@@ -88,6 +93,9 @@ public class BookingService {
                 if (schedule.getStatus() != FlightScheduleStatus.SCHEDULED) {
                         throw new IllegalArgumentException(
                                         "Lịch bay hiện không mở bán vé");
+                }
+                if (!schedule.getDeparture_time().isAfter(LocalDateTime.now(flightTimeZone))) {
+                        throw new IllegalArgumentException("Không thể đặt vé cho lịch bay đã khởi hành");
                 }
         }
 

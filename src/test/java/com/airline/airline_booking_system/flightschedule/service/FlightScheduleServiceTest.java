@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.mockito.ArgumentCaptor;
 
 import com.airline.airline_booking_system.aircraft.entity.AircraftSeats;
 import com.airline.airline_booking_system.aircraft.entity.Aircrafts;
@@ -104,7 +105,33 @@ class FlightScheduleServiceTest {
         assertEquals("HAN", response.arrivalAirportCode());
         assertEquals(FlightScheduleStatus.SCHEDULED, response.status());
         assertEquals(new BigDecimal("125.00"), response.basePrice());
-        verify(flightSeatRepository).saveAll(anyList());
+        ArgumentCaptor<List<com.airline.airline_booking_system.flightschedule.entity.FlightSeats>> seatsCaptor =
+                ArgumentCaptor.forClass(List.class);
+        verify(flightSeatRepository).saveAll(seatsCaptor.capture());
+        assertEquals(new BigDecimal("125.00"), seatsCaptor.getValue().get(0).getPrice());
+        assertEquals(com.airline.airline_booking_system.flightschedule.enums.FlightSeatStatus.AVAILABLE,
+                seatsCaptor.getValue().get(0).getStatus());
+    }
+
+    @Test
+    void createScheduleAppliesPricesBySeatClass() {
+        var premiumEconomySeat = new AircraftSeats(
+                UUID.randomUUID().toString(), aircraft, "1D", SeatClass.PREMIUM_ECONOMY);
+        var businessSeat = new AircraftSeats(UUID.randomUUID().toString(), aircraft, "1B", SeatClass.BUSINESS);
+        var firstSeat = new AircraftSeats(UUID.randomUUID().toString(), aircraft, "1C", SeatClass.FIRST);
+        when(aircraftSeatRepository.findByAircraftsIdOrderBySeatNumberAsc(aircraft.getId()))
+                .thenReturn(List.of(aircraftSeat, premiumEconomySeat, businessSeat, firstSeat));
+
+        service.createSchedule(request);
+
+        ArgumentCaptor<List<com.airline.airline_booking_system.flightschedule.entity.FlightSeats>> seatsCaptor =
+                ArgumentCaptor.forClass(List.class);
+        verify(flightSeatRepository).saveAll(seatsCaptor.capture());
+        var seats = seatsCaptor.getValue();
+        assertEquals(new BigDecimal("125.00"), seats.get(0).getPrice());
+        assertEquals(new BigDecimal("156.25"), seats.get(1).getPrice());
+        assertEquals(new BigDecimal("187.50"), seats.get(2).getPrice());
+        assertEquals(new BigDecimal("250.00"), seats.get(3).getPrice());
     }
 
     @Test

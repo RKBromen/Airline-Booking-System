@@ -6,6 +6,7 @@ import type { CreateBookingRequest } from '../../bookings/types/booking.dto'
 import { ApiRequestError } from '../../../shared/api/apiError'
 import { GENDERS } from '../../bookings/types/booking.enums'
 import type { Gender } from '../../bookings/types/booking.enums'
+import { Button, Space } from 'antd'
 import './FlightPassengerPage.css'
 interface Passenger {
     seatId: string
@@ -198,15 +199,22 @@ function PassengerForm({ scheduleId, seatIds }: { scheduleId: string, seatIds: s
                 )}
 
                 <div className="passenger-form__actions">
-                    <button
-                        className="passenger-submit"
-                        type="submit"
-                        disabled={createBooking.isPending}
-                    >
-                        {createBooking.isPending
-                            ? 'Đang tạo booking...'
-                            : 'Tiếp tục'}
-                    </button>
+                    <Space wrap>
+                        <Button size="large" onClick={() => navigate(routeTo.flightSeats(scheduleId), {
+                            state: { scheduleId, seatIds },
+                        })}>
+                            Quay lại chọn ghế
+                        </Button>
+                        <button
+                            className="passenger-submit"
+                            type="submit"
+                            disabled={createBooking.isPending}
+                        >
+                            {createBooking.isPending
+                                ? 'Đang tạo booking...'
+                                : 'Tiếp tục đến booking'}
+                        </button>
+                    </Space>
                 </div>
             </form>
         </main>

@@ -12,6 +12,7 @@ export interface FlightSearchItem {
   arrival_time: string
   base_price: number
   seatAvailable: number
+  bookable: boolean
 }
 export interface FlightSeatResponse {
   id: string
@@ -32,4 +33,5 @@ export interface FlightScheduleDetail {
   arrival_time: string
   duration: string
   aircraft_number: string
+  bookable: boolean
 }

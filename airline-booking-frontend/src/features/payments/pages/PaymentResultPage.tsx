@@ -1,8 +1,10 @@
 
+import { Alert, Button, Card, Descriptions, Result, Space, Tag } from 'antd'
 import { Link, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useBookingDetail } from '../../bookings/hooks/useBookingDetail'
 import { paymentApi } from '../api/payment.api'
+import { routeTo } from '../../../app/router/paths'
 
 export function PaymentResultPage() {
     const [searchParams] = useSearchParams()
@@ -39,29 +41,22 @@ export function PaymentResultPage() {
 
     if (!bookingId) {
         return (
-            <main>
-                <h1>Không tìm thấy thông tin thanh toán</h1>
-                <Link to="/my-bookings">Xem booking của tôi</Link>
-            </main>
+            <Result status="404" title="Không tìm thấy thông tin thanh toán"
+                extra={<Link to="/my-bookings"><Button type="primary">Xem booking của tôi</Button></Link>} />
         )
     }
 
     if (bookingLoading || paymentsLoading) {
         return (
-            <main>
-                <h1>Đang kiểm tra thanh toán...</h1>
-                <p>Vui lòng chờ trong giây lát.</p>
-            </main>
+            <Card loading />
         )
     }
 
     if (bookingError || paymentsError || !booking || !payments) {
         return (
-            <main>
-                <h1>Không thể tải kết quả thanh toán</h1>
-                <p>Vui lòng thử lại sau.</p>
-                <Link to="/my-bookings">Xem booking của tôi</Link>
-            </main>
+            <Result status="error" title="Không thể tải kết quả thanh toán"
+                subTitle="Vui lòng thử lại sau."
+                extra={<Link to="/my-bookings"><Button>Xem booking của tôi</Button></Link>} />
         )
     }
 
@@ -74,20 +69,17 @@ export function PaymentResultPage() {
     const formatMoney = (amount: number) =>
         `${amount.toLocaleString('vi-VN')} VND`
 
-    const formatDate = (date: string | null) =>
-        date
-            ? new Date(`${date}Z`).toLocaleString('vi-VN')
-            : 'Chưa có'
+    const formatDate = (date: string | null) => {
+        if (!date) return 'Chưa có'
+        const normalized = date.endsWith('Z') || /[+-]\d{2}:\d{2}$/.test(date) ? date : `${date}Z`
+        return new Date(normalized).toLocaleString('vi-VN')
+    }
 
     if (!latestPayment) {
         return (
-            <main>
-                <h1>Chưa tìm thấy giao dịch thanh toán</h1>
-                <p>Mã booking: {booking.bookingCode}</p>
-                <Link to={`/bookings/${booking.id}`}>
-                    Xem chi tiết booking
-                </Link>
-            </main>
+            <Result status="info" title="Chưa tìm thấy giao dịch thanh toán"
+                subTitle={`Mã booking: ${booking.bookingCode}`}
+                extra={<Link to={routeTo.bookingDetail(booking.id)}><Button type="primary">Chi tiết booking</Button></Link>} />
         )
     }
 
@@ -100,51 +92,34 @@ export function PaymentResultPage() {
         booking.status === 'PENDING'
 
     return (
-        <main className="payment-result-page">
-            {isSuccess ? (
-                <>
-                    <h1>Thanh toán thành công!</h1>
-                    <p>Booking của bạn đã được xác nhận.</p>
-                </>
-            ) : isPending ? (
-                <>
-                    <h1>Đang xác nhận thanh toán</h1>
-                    <p>
-                        Giao dịch đang được xử lý. Trang sẽ tự động cập nhật
-                        khi nhận được kết quả.
-                    </p>
-                </>
-            ) : (
-                <>
-                    <h1>Thanh toán không thành công</h1>
-                    <p>Giao dịch chưa được xác nhận thành công.</p>
-                </>
-            )}
-
-            <section>
-                <h2>Thông tin giao dịch</h2>
-
-                <p>Mã booking: {booking.bookingCode}</p>
-                <p>Mã giao dịch: {latestPayment.id}</p>
-                <p>Phương thức: {latestPayment.paymentMethod}</p>
-                <p>Số tiền: {formatMoney(latestPayment.amount)}</p>
-                <p>Trạng thái giao dịch: {latestPayment.status}</p>
-                <p>Trạng thái booking: {booking.status}</p>
-                <p>Thời gian tạo: {formatDate(latestPayment.createdAt)}</p>
-                <p>Thời gian thanh toán: {formatDate(latestPayment.paidAt)}</p>
-            </section>
-
-            <p>
-                <Link to={`/bookings/${booking.id}`}>
-                    Xem chi tiết booking
-                </Link>
-            </p>
-
-            <p>
-                <Link to="/my-bookings">
-                    Danh sách booking của tôi
-                </Link>
-            </p>
-        </main>
+        <div className="payment-result-page booking-page">
+            <Result
+                status={isSuccess ? 'success' : isPending ? 'info' : 'error'}
+                title={isSuccess ? 'Thanh toán thành công' : isPending ? 'Đang xác nhận thanh toán' : 'Thanh toán không thành công'}
+                subTitle={isSuccess
+                    ? 'Booking của bạn đã được xác nhận.'
+                    : isPending
+                        ? 'Giao dịch đang được xử lý. Trang sẽ tự động cập nhật khi nhận được kết quả.'
+                        : 'Giao dịch chưa được xác nhận thành công.'}
+            />
+            {isPending && <Alert type="info" showIcon message="Đang chờ phản hồi từ cổng thanh toán" />}
+            <Card title="Thông tin giao dịch" className="booking-card">
+                <Descriptions column={{ xs: 1, sm: 2 }} items={[
+                    { key: 'booking', label: 'Mã booking', children: booking.bookingCode },
+                    { key: 'transaction', label: 'Mã giao dịch', children: latestPayment.id },
+                    { key: 'method', label: 'Phương thức', children: latestPayment.paymentMethod },
+                    { key: 'amount', label: 'Số tiền', children: <strong>{formatMoney(latestPayment.amount)}</strong> },
+                    { key: 'payment-status', label: 'Trạng thái giao dịch', children: <Tag color={latestPayment.status === 'SUCCESS' ? 'success' : latestPayment.status === 'PENDING' ? 'processing' : 'default'}>{latestPayment.status}</Tag> },
+                    { key: 'booking-status', label: 'Trạng thái booking', children: booking.status },
+                    { key: 'created', label: 'Thời gian tạo', children: formatDate(latestPayment.createdAt) },
+                    { key: 'paid', label: 'Thời gian thanh toán', children: formatDate(latestPayment.paidAt) },
+                ]} />
+            </Card>
+            <Space className="booking-page-actions" wrap>
+                <Link to={routeTo.bookingDetail(booking.id)}><Button size="large">Quay lại chi tiết booking</Button></Link>
+                <Link to={routeTo.bookingPayments(booking.id)}><Button size="large">Lịch sử thanh toán</Button></Link>
+                {booking.status === 'PENDING' && <Link to={routeTo.bookingCheckout(booking.id)}><Button type="primary" size="large">Quay lại thanh toán</Button></Link>}
+            </Space>
+        </div>
     )
 }

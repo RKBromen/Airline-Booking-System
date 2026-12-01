@@ -5,6 +5,8 @@ import { Button, App, Dropdown } from 'antd'
 import { useAuth } from '../../features/auth/hooks/useAuth'
 import { useLogout } from '../../features/auth/hooks/useLogout'
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 export function PublicLayout() {
   const auth = useAuth()
   const location = useLocation()
@@ -59,7 +61,30 @@ export function PublicLayout() {
         </div>
       </header>}
       <main className="site-main" id="main-content"><Outlet /></main>
-      <footer className="site-footer"><span>Airline Booking System</span><span>{adminArea ? 'Cổng quản trị' : 'Thông tin sân bay'}</span></footer>
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div className="site-footer-brand">
+            <Link className="brand" to={ROUTES.HOME}>
+              <span className="brand-mark" aria-hidden="true">✈</span>
+              <span>Airline<span className="brand-light">Booking</span></span>
+            </Link>
+            <p>Đồng hành cùng bạn trên mọi hành trình.</p>
+          </div>
+          <nav className="site-footer-links" aria-label="Liên kết cuối trang">
+            <strong>Khám phá</strong>
+            <Link to={ROUTES.HOME}>Tìm chuyến bay</Link>
+            <Link to={ROUTES.AIRPORTS}>Danh sách sân bay</Link>
+          </nav>
+          <div className="site-footer-note">
+            <strong>{adminArea ? 'Khu vực quản trị' : 'Đặt vé thuận tiện'}</strong>
+            <span>Tra cứu hành trình và quản lý thông tin đặt chỗ của bạn.</span>
+          </div>
+        </div>
+        <div className="site-footer-bottom">
+          <span>© {CURRENT_YEAR} Airline Booking</span>
+          <span>Chúc bạn có một chuyến bay tốt đẹp.</span>
+        </div>
+      </footer>
     </div>
   )
 }

@@ -24,9 +24,21 @@ obtain an access token; Swagger sends the CSRF cookie/header automatically.
 Registration numbers and seat numbers are trimmed and stored uppercase.
 Registrations must be unique; seat numbers are unique within an aircraft but may
 repeat on other aircraft. Seat classes accepted by the API are exactly
-`ECONOMY`, `BUSINESS`, `FIRST`. Registration and seat number limits follow the
+`ECONOMY`, `PREMIUM_ECONOMY`, `BUSINESS`, `FIRST`. Registration and seat number limits follow the
 existing schema (50 and 10 characters). No database migration is required;
 existing unique constraints also protect concurrent requests.
+
+### Scheduled flight seat pricing
+
+When a flight schedule is created, each seat's initial price is calculated from
+the schedule's base price: Economy is 1x, Premium Economy is 1.25x, Business is
+1.5x, and First is 2x. Prices are rounded to two decimal places. Administrators
+may still update the price of an available seat individually; changing a
+schedule's base price does not overwrite custom seat prices.
+
+The public flight list shows all active `SCHEDULED` schedules, including
+departed schedules for reference. Departed schedules are view-only and cannot
+be booked.
 
 Invalid input returns `400`, missing aircraft `404`, and duplicate registration
 or seat number `409`. Anonymous access returns `401`; insufficient roles `403`.

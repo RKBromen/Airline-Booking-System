@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Alert, Breadcrumb, Button, Card, Result, Tag } from 'antd'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ErrorMessage } from '../../../components/ui/ErrorMessage'
 import { ApiRequestError } from '../../../shared/api/apiError'
+import type { SeatClass } from '../../aircrafts/types/aircraft.enums'
 import { flightSearchApi } from '../../flight-search/api/flight-search.api'
 import type { FlightSeatStatus } from '../../flight-schedules/types/flight-schedule.enums'
 import { routeTo, ROUTES } from '../../../app/router/paths'
@@ -19,12 +20,42 @@ function seatStatusLabel(status: FlightSeatStatus) {
   return 'Đã đặt'
 }
 
+const seatClassBenefits: Record<SeatClass, { label: string; priceLabel: string; description: string }> = {
+  ECONOMY: {
+    label: 'Economy · Phổ thông',
+    priceLabel: '1× giá gốc',
+    description: 'Ghế tiêu chuẩn, phù hợp với hành khách ưu tiên mức giá tiết kiệm.',
+  },
+  PREMIUM_ECONOMY: {
+    label: 'Premium Economy · Phổ thông đặc biệt',
+    priceLabel: '1,25× giá gốc',
+    description: 'Ghế rộng và chỗ để chân thoải mái hơn Economy, kèm ưu tiên lên máy bay.',
+  },
+  BUSINESS: {
+    label: 'Business · Thương gia',
+    priceLabel: '1,5× giá gốc',
+    description: 'Ghế rộng hơn, ưu tiên làm thủ tục và lên máy bay, kèm suất ăn cao cấp và quyền sử dụng phòng chờ.',
+  },
+  FIRST: {
+    label: 'First · Hạng nhất',
+    priceLabel: '2× giá gốc',
+    description: 'Không gian riêng tư, ghế ngả phẳng, dịch vụ đón tiễn và hỗ trợ cá nhân hóa.',
+  },
+}
+
 export function FlightSeatSelectionPage() {
   const { scheduleId } = useParams()
+  const location = useLocation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const paymentCancelled = searchParams.get('payment') === 'cancelled'
-  const [selection, setSelection] = useState<{ scheduleId: string; seatIds: string[] } | null>(null)
+  const navigationState = location.state as { scheduleId?: string; seatIds?: string[] } | null
+  const [selection, setSelection] = useState<{ scheduleId: string; seatIds: string[] } | null>(() => {
+    if (!navigationState || navigationState.scheduleId !== scheduleId || !Array.isArray(navigationState.seatIds)) {
+      return null
+    }
+    return { scheduleId: scheduleId ?? '', seatIds: navigationState.seatIds }
+  })
   const selectedSeatIds = selection && selection.scheduleId === scheduleId ? selection.seatIds : []
   const query = useQuery({
     queryKey: queryKeys.search.seats(scheduleId ?? ''),
@@ -66,6 +97,22 @@ export function FlightSeatSelectionPage() {
       <h1>Chọn ghế</h1>
       <p className="muted">Chọn một hoặc nhiều ghế còn trống. Ghế đã đặt hoặc đang được giữ không thể chọn.</p>
     </section>
+    <div className="flight-step-actions">
+      <Link to={routeTo.flightDetail(scheduleId)}><Button>Quay lại chi tiết chuyến bay</Button></Link>
+    </div>
+    <section className="seat-class-benefits" aria-label="Mô tả quyền lợi theo hạng ghế">
+      <h2>Quyền lợi theo hạng ghế</h2>
+      <p className="muted">Mô tả quyền lợi tham khảo; dịch vụ thực tế có thể tùy lịch bay.</p>
+      <div className="seat-class-benefit-grid">
+        {Object.entries(seatClassBenefits).map(([seatClass, benefit]) => (
+          <Card key={seatClass} size="small" className={`seat-class-benefit seat-class-benefit-${seatClass.toLowerCase()}`}>
+            <Tag>{benefit.label}</Tag>
+            <strong className="seat-class-benefit-price">{benefit.priceLabel}</strong>
+            <p>{benefit.description}</p>
+          </Card>
+        ))}
+      </div>
+    </section>
     <Card>
       {paymentCancelled && (
         <Alert
@@ -88,7 +135,7 @@ export function FlightSeatSelectionPage() {
                 aria-label={`${seat.seatNumber}, ${seat.seatClass}, ${seatStatusLabel(seat.status)}, ${formatCurrency(seat.price)}`}
                 onClick={() => toggleSeat(seat.id)}>
                 <strong>{seat.seatNumber}</strong>
-                <Tag>{seat.seatClass}</Tag>
+                <Tag>{seatClassBenefits[seat.seatClass].label}</Tag>
                 <span>{selected ? 'Đã chọn' : seatStatusLabel(seat.status)}</span>
                 <span>{formatCurrency(seat.price)}</span>
               </button>
@@ -105,14 +152,10 @@ export function FlightSeatSelectionPage() {
                 onClick={() => {
                   const target = routeTo.flightPassengers(scheduleId)
 
-                  console.log('scheduleId:', scheduleId)
-                  console.log('seatIds:', selectedSeatIds)
-                  console.log('target URL:', target)
-
                   navigate(target, {
                     state: {
                       scheduleId,
-                      seatIds: selectedSeatIds,
+                      seatIds: selectedSeats.map(seat => seat.id),
                     },
                   })
                 }}

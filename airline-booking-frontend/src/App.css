@@ -8,6 +8,17 @@
 .nav-link.active { border-bottom-color: #126a68; }
 .site-main { width: 100%; max-width: 1200px; margin: 0 auto; padding: 28px 32px 64px; flex: 1; min-width: 0; }
 .site-footer { max-width: 1136px; width: calc(100% - 64px); margin: 0 auto; padding: 22px 0; border-top: 1px solid #dde6e5; display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: #667775; }
+.site-footer { box-sizing: border-box; max-width: none; width: 100%; margin-top: 32px; padding: 0 32px; display: block; background: #f7faf9; border-top: 1px solid #dde6e5; }
+.site-footer-inner, .site-footer-bottom { max-width: 1136px; margin: 0 auto; }
+.site-footer-inner { display: grid; grid-template-columns: 2fr 1fr 1.4fr; gap: 42px; padding: 36px 0 30px; }
+.site-footer-brand .brand { width: fit-content; font-size: 18px; }
+.site-footer-brand .brand-mark { width: 32px; height: 32px; font-size: 20px; }
+.site-footer-brand p, .site-footer-note span { display: block; margin: 12px 0 0; color: #667775; line-height: 1.6; }
+.site-footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.site-footer-links strong, .site-footer-note strong { margin-bottom: 4px; color: #18302f; }
+.site-footer-links a { color: #526461; text-decoration: none; }
+.site-footer-links a:hover { color: #126a68; text-decoration: underline; }
+.site-footer-bottom { display: flex; justify-content: space-between; gap: 12px; padding: 16px 0 20px; border-top: 1px solid #e3ebe9; color: #667775; font-size: 12px; }
 .page-intro { padding: 36px 0 30px; }
 .eyebrow { margin: 0 0 10px; color: #126a68; font-weight: 650; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; }
 .muted { color: #667775; margin: 12px 0 0; }
@@ -45,8 +56,51 @@
   .airport-monogram { flex-basis: auto; width: 80px; height: 80px; font-size: 25px; }
   .airport-detail-card > .ant-card-body { padding: 20px; }
   .site-footer { width: calc(100% - 32px); flex-direction: column; gap: 4px; }
+  .site-footer { width: 100%; padding-inline: 16px; }
+  .site-footer-inner { grid-template-columns: 1fr 1fr; gap: 24px 16px; padding: 28px 0 22px; }
+  .site-footer-brand { grid-column: 1 / -1; }
+  .site-footer-bottom { flex-direction: column; gap: 6px; }
   .airport-list-card .ant-table-pagination { padding-inline: 12px; }
   .airport-error { padding: 16px; }
+}
+.booking-page { max-width: 1000px; margin: 0 auto; }
+.booking-page-intro { padding-bottom: 22px; }
+.booking-page-intro h1 { margin: 0; color: #18302f; font-size: clamp(26px, 4vw, 34px); }
+.booking-alert { margin-bottom: 20px; }
+.booking-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.booking-card { border-radius: 10px; }
+.booking-total { color: #126a68; font-size: 18px; }
+.booking-passengers-card { margin-top: 18px; }
+.booking-passenger-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.booking-passenger { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px; border: 1px solid #edf1f0; border-radius: 8px; }
+.booking-passenger > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.booking-passenger .muted { margin: 0; }
+.booking-passenger-number { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border-radius: 50%; color: #126a68; background: #edf6f5; font-weight: 700; }
+.booking-page-actions { display: flex; justify-content: flex-end; margin-top: 22px; }
+.checkout-page { max-width: 1000px; margin: 0 auto; }
+.checkout-countdown { margin-bottom: 20px; }
+.checkout-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; align-items: start; }
+.checkout-method-options { display: flex; flex-direction: column; gap: 16px; }
+.checkout-method-options .ant-radio-wrapper { padding: 14px; border: 1px solid #e1e9e8; border-radius: 8px; }
+.checkout-method-note { margin: 18px 0 0; }
+.checkout-summary-row, .checkout-total-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 0; border-bottom: 1px solid #edf1f0; }
+.checkout-summary-row > span { color: #667775; }
+.checkout-summary-row strong { text-align: right; }
+.checkout-total-row { margin-top: 6px; padding-top: 18px; border: 0; font-size: 16px; }
+.checkout-total-row strong { color: #126a68; font-size: 20px; text-align: right; }
+.checkout-expiry-note { margin: 0; color: #667775; font-size: 13px; }
+.checkout-error { margin-top: 18px; }
+.checkout-actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 22px; }
+.checkout-expired { padding: 48px 16px; text-align: center; }
+.payment-result-page > .ant-result { padding-inline: 0; }
+@media (max-width: 640px) {
+  .booking-detail-grid, .booking-passenger-list, .checkout-layout { grid-template-columns: 1fr; }
+  .booking-page-actions { justify-content: stretch; }
+  .booking-page-actions > a, .booking-page-actions .ant-btn { width: 100%; }
+  .checkout-actions { flex-direction: column-reverse; align-items: stretch; }
+  .checkout-actions > .ant-btn { width: 100%; }
+  .checkout-actions > .ant-space { display: flex; flex-direction: column; align-items: stretch; }
+  .checkout-actions > .ant-space > .ant-space-item, .checkout-actions > .ant-space > .ant-space-item > a, .checkout-actions > .ant-space > .ant-space-item .ant-btn { width: 100%; }
 }
 .site-nav { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: 20px; }
 .header-account-menu { display: flex; flex: 0 0 auto; }
@@ -124,6 +178,16 @@
 .flight-detail-route .muted { margin: 4px 0 0; }
 .flight-detail-duration { min-width: 180px; text-align: center; color: #667775; }
 .flight-detail-duration::before { content: ''; display: block; height: 1px; background: #126a68; margin: 0 0 8px; }
+.flight-step-actions { display: flex; justify-content: flex-start; margin: -14px 0 18px; }
+.seat-class-benefits { margin: 20px 0; }
+.seat-class-benefits h2 { margin: 0; color: #18302f; font-size: 18px; }
+.seat-class-benefit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.seat-class-benefit { height: 100%; }
+.seat-class-benefit .ant-card-body { padding: 14px; }
+.seat-class-benefit-price { display: block; margin-top: 10px; color: #126a68; font-size: 13px; }
+.seat-class-benefit p { margin: 10px 0 0; color: #526461; font-size: 13px; line-height: 1.55; }
+.seat-class-benefit-business { border-color: #b6a36a; background: #fffdf6; }
+.seat-class-benefit-first { border-color: #9c87c3; background: #faf8ff; }
 .seat-status-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 .flight-seat { min-height: 96px; padding: 8px; border: 1px solid #dce7e5; border-radius: 8px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #18302f; cursor: pointer; font: inherit; }
 .flight-seat.available { border-color: #83c4bf; background: #f3faf9; }
@@ -216,6 +280,7 @@
   .flight-result-action .ant-btn { width: 100%; }
   .flight-detail-route { grid-template-columns: 1fr; gap: 12px; }
   .flight-detail-duration { min-width: 0; text-align: left; }
+  .seat-class-benefit-grid { grid-template-columns: 1fr; }
   .customer-area { grid-template-columns: 1fr; gap: 16px; }
   .customer-nav { flex-direction: row; flex-wrap: wrap; gap: 2px; }
   .customer-nav a { padding: 9px 10px; }

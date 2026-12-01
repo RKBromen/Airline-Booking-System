@@ -1,6 +1,7 @@
 package com.airline.airline_booking_system.flightschedule.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -8,6 +9,7 @@ import java.util.UUID;
 import com.airline.airline_booking_system.aircraft.entity.AircraftSeats;
 import com.airline.airline_booking_system.aircraft.entity.Aircrafts;
 import com.airline.airline_booking_system.aircraft.enums.AircraftStatus;
+import com.airline.airline_booking_system.aircraft.enums.SeatClass;
 import com.airline.airline_booking_system.aircraft.repository.AircraftRepository;
 import com.airline.airline_booking_system.aircraft.repository.AircraftSeatRepository;
 import com.airline.airline_booking_system.booking.entity.Bookings.BookingStatus;
@@ -103,7 +105,7 @@ public class FlightScheduleService {
         List<FlightSeats> flightSeats = new ArrayList<>(aircraftSeats.size());
         for (AircraftSeats aircraftSeat : aircraftSeats) {
             flightSeats.add(new FlightSeats(UUID.randomUUID().toString(), savedSchedule, aircraftSeat,
-                    FlightSeatStatus.AVAILABLE, request.basePrice()));
+                    FlightSeatStatus.AVAILABLE, seatPrice(request.basePrice(), aircraftSeat.getSeatClass())));
         }
         flightSeatRepository.saveAll(flightSeats);
         return toResponse(savedSchedule);
@@ -153,7 +155,8 @@ public class FlightScheduleService {
             flightSeatRepository.deleteAll(seats);
             flightSeatRepository.flush();
             List<FlightSeats> replacement = layout.stream().map(seat -> new FlightSeats(
-                    UUID.randomUUID().toString(), schedule, seat, FlightSeatStatus.AVAILABLE, request.basePrice())).toList();
+                    UUID.randomUUID().toString(), schedule, seat, FlightSeatStatus.AVAILABLE,
+                    seatPrice(request.basePrice(), seat.getSeatClass()))).toList();
             flightSeatRepository.saveAll(replacement);
         }
         // Custom prices remain intact when only time, route or base price changes.
@@ -202,6 +205,16 @@ public class FlightScheduleService {
         if (basePrice == null || basePrice.signum() < 0 || basePrice.scale() > 2) {
             throw new IllegalArgumentException("Base price must be non-negative with at most 2 decimal places");
         }
+    }
+
+    private BigDecimal seatPrice(BigDecimal basePrice, SeatClass seatClass) {
+        BigDecimal multiplier = switch (seatClass) {
+            case ECONOMY -> BigDecimal.ONE;
+            case PREMIUM_ECONOMY -> new BigDecimal("1.25");
+            case BUSINESS -> new BigDecimal("1.5");
+            case FIRST -> new BigDecimal("2");
+        };
+        return basePrice.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
     }
 
     private void validateAircraftAvailability(String aircraftId, java.time.LocalDateTime departureTime,

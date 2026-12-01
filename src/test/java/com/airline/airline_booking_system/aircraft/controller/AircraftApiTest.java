@@ -120,9 +120,9 @@ class AircraftApiTest {
     }
 
     @Test
-    void onlyThreeSeatClassesAndNonblankSeatNumbersAreAccepted() throws Exception {
+    void onlySupportedSeatClassesAndNonblankSeatNumbersAreAccepted() throws Exception {
         for (String body : List.of("{}", "{\"seatNumber\":\"12A\"}",
-                SEAT.replace("ECONOMY", "PREMIUM_ECONOMY"), SEAT.replace("ECONOMY", "UNKNOWN"),
+                SEAT.replace("ECONOMY", "UNKNOWN"),
                 SEAT.replace("12A", " "), SEAT.replace("12A", "12345678901"))) {
             mvc.perform(asRole(post("/api/v1/aircrafts/{id}/seats", ID), "ADMIN").content(body))
                     .andExpect(status().isBadRequest());

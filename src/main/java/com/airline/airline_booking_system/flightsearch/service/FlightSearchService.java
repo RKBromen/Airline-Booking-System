@@ -36,9 +36,11 @@ public class FlightSearchService {
     public List<SearchFlight> searchFlights(String departure, String arrival, LocalDate date) {
         String departureCode = normalizeFilter(departure);
         String arrivalCode = normalizeFilter(arrival);
-        boolean unfiltered = departureCode == null && arrivalCode == null && date == null;
-        return repository.searchFlight(departureCode, arrivalCode, date,
-                unfiltered ? LocalDateTime.now(clock) : null);
+        LocalDateTime now = LocalDateTime.now(clock);
+        List<SearchFlight> flights = repository.searchFlight(departureCode, arrivalCode, date);
+        flights.forEach(flight -> flight.setBookable(
+                flight.getDeparture_time() != null && flight.getDeparture_time().isAfter(now)));
+        return flights;
     }
 
     private String normalizeFilter(String value) {
@@ -56,6 +58,11 @@ public class FlightSearchService {
         if (schedule == null || schedule.id() == null) {
             throw new EntityNotFoundException("Flight schedule not found with id: " + scheduleId);
         }
-        return schedule;
+        boolean bookable = schedule.departure_time() != null
+                && schedule.departure_time().isAfter(LocalDateTime.now(clock));
+        return new FlightScheduleDetail(schedule.id(), schedule.flightNumber(), schedule.departure_city(),
+                schedule.departure_airport(), schedule.arrival_city(), schedule.arrival_airport(),
+                schedule.departure_time(), schedule.arrival_time(), schedule.duration(),
+                schedule.aircraft_number(), bookable);
     }
 }
