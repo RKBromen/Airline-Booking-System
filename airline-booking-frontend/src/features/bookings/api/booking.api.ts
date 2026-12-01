@@ -8,6 +8,7 @@ import type {
   AdminBookingDTO,
   AdminBookingListParams,
   BookingPageResponse,
+  BookingHistoryDTO
 } from '../types/booking.dto'
 
 const urls = endpoints.bookings
@@ -15,7 +16,7 @@ const urls = endpoints.bookings
 export const bookingApi = {
   create: async (request: CreateBookingRequest) =>
     (await axiosClient.post<CreateBookingResponse>(urls.root, request)).data,
-  mine: async () => (await axiosClient.get<unknown>(urls.me)).data,
+  mine: async () => (await axiosClient.get<BookingHistoryDTO[]>(urls.me)).data,
   get: async (id: string) => (await axiosClient.get<BookingDetailResponse>(urls.detail(id))).data,
   byCode: async (code: string) => (await axiosClient.get<unknown>(urls.code(code))).data,
   cancel: async (id: string) => (await axiosClient.post<CancelBookingResponse>(urls.cancel(id))).data,

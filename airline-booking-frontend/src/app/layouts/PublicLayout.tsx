@@ -16,6 +16,7 @@ export function PublicLayout() {
   const accountMenuItems = auth.isAuthenticated
     ? [
       { key: 'profile', label: <Link to={ROUTES.PROFILE}>Tài khoản</Link> },
+      { key: 'bookings', label: <Link to={ROUTES.MY_BOOKINGS}>Booking của tui</Link> },
       { key: 'logout', label: 'Đăng xuất', disabled: logout.isPending, danger: true },
     ]
     : [

@@ -75,3 +75,16 @@ export interface BookingPageResponse<T> {
   last: boolean
   empty: boolean
 }
+
+export interface BookingHistoryDTO {
+  id: string
+  bookingCode: string
+  createAt: string
+  status: BookingStatus
+  totalAmount: number
+  flightNumber: string
+  departureAirport: string
+  arrivalAirport: string
+  departureTime: string
+  arrivalTime: string
+}
