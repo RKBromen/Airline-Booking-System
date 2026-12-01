@@ -108,16 +108,16 @@ export function FlightSearchPage() {
     </Card>
 
     <section className="flight-results-section" aria-live="polite">
-      <div className="flight-results-heading"><div><h2>{searching ? 'Kết quả tìm kiếm' : 'Tất cả chuyến bay'}</h2><p className="muted">
-        {searching ? [selectedDeparture?.city ?? rawParams.departure, selectedArrival?.city ?? rawParams.arrival, rawParams.date].filter(Boolean).join(' · ') : 'Lịch bay được tải từ hệ thống. Bạn có thể lọc theo điểm đi, điểm đến hoặc ngày khởi hành.'}
+      <div className="flight-results-heading"><div><h2>{searching ? 'Kết quả tìm kiếm' : 'Lịch bay hiện tại và tương lai'}</h2><p className="muted">
+        {searching ? [selectedDeparture?.city ?? rawParams.departure, selectedArrival?.city ?? rawParams.arrival, rawParams.date].filter(Boolean).join(' · ') : 'Hiển thị các lịch bay đang mở; lịch đã khởi hành chỉ để xem và không thể đặt vé.'}
       </p></div>{results.data && <Tag>{results.data.length} chuyến bay</Tag>}</div>
       {results.isError && <ErrorMessage error={results.error} onRetry={() => { void results.refetch() }} retrying={results.isFetching} />}
       {parsed.success && results.isPending && <Card loading className="flight-result-card" />}
       {results.data && (results.data.length === 0
         ? <Card><Empty description={searching
           ? 'Không có lịch bay trong dữ liệu hệ thống khớp với lựa chọn này.'
-          : 'Hiện chưa có lịch bay nào trong dữ liệu hệ thống.'}>
-          {searching && <Button onClick={clearFilters}>Xóa bộ lọc để xem tất cả lịch bay</Button>}
+          : 'Hiện chưa có lịch bay đang mở hoặc có thể xem.'}>
+          {searching && <Button onClick={clearFilters}>Xóa bộ lọc để xem chuyến bay sắp khởi hành</Button>}
         </Empty></Card>
         : <List className="flight-result-list" dataSource={results.data} renderItem={flight => <List.Item>
           <Card className="flight-result-card" bordered={false}>
@@ -134,9 +134,15 @@ export function FlightSearchPage() {
                 {airportByCode.get(flight.arrival_id)?.name && <span>{airportByCode.get(flight.arrival_id)?.name}</span>}
               </div>
               <div className="flight-result-price"><span>{flight.flight_id}</span>
-                <strong>{formatCurrency(flight.base_price)}</strong><span>{flight.seatAvailable} ghế còn</span></div>
+                <strong>{formatCurrency(flight.base_price)}</strong>
+                {flight.bookable
+                  ? <span>{flight.seatAvailable} ghế còn</span>
+                  : <Tag>Đã khởi hành · Chỉ xem</Tag>}
+              </div>
               <Link className="flight-result-action" to={routeTo.flightDetail(flight.id)}>
-                <Button type="primary">Xem chuyến bay</Button>
+                <Button type={flight.bookable ? 'primary' : 'default'}>
+                  {flight.bookable ? 'Xem chuyến bay' : 'Chỉ xem lịch bay'}
+                </Button>
               </Link>
             </div>
           </Card>

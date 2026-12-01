@@ -2,7 +2,12 @@ import { Card, Table, Tag } from 'antd'
 import type { AircraftSeatListItem } from '../types/aircraft.dto'
 import { EmptyState } from '../../../components/ui/EmptyState'
 
-const labels = { ECONOMY: 'Phổ thông', BUSINESS: 'Thương gia', FIRST: 'Hạng nhất' }
+const labels = {
+  ECONOMY: 'Phổ thông',
+  PREMIUM_ECONOMY: 'Phổ thông đặc biệt',
+  BUSINESS: 'Thương gia',
+  FIRST: 'Hạng nhất',
+}
 export function AircraftSeatMap({ seats }: { seats: AircraftSeatListItem[] }) {
   return <Card title={`Danh sách ghế vật lý (${seats.length})`}>
     <p className="muted seat-note">Ghế được liệt kê theo cấu hình máy bay. Dữ liệu hiện chưa cung cấp vị trí hàng, cột hoặc lối đi.</p>

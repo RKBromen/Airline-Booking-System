@@ -1,12 +1,13 @@
-/** Provisional: examples in doc 05-1, module 5; no Java DTO yet. */
 import type { FlightStatus } from './flight.enums'
 
 export interface FlightRequest { flightNumber: string; departureAirportId: string; arrivalAirportId: string }
 export interface FlightResponse {
   id: string
   flightNumber: string
-  departureAirport: { id: string; code: string }
-  arrivalAirport: { id: string; code: string }
+  departureAirportId: string
+  departureAirportCode: string
+  arrivalAirportId: string
+  arrivalAirportCode: string
   status: FlightStatus
 }
 export interface FlightListItem {
@@ -16,5 +17,5 @@ export interface FlightListItem {
   arrivalAirportCode: string
   status: FlightStatus
 }
-export interface FlightListParams { departureAirportId?: string; arrivalAirportId?: string }
+export interface FlightListParams { keyword?: string; status?: FlightStatus }
 export interface FlightStatusRequest { status: FlightStatus }

@@ -3,8 +3,10 @@ import { useState } from 'react'
 import { ROUTES, routeTo } from '../../../app/router/paths'
 import { useCreateBooking } from '../../bookings/hooks/useCreateBooking'
 import type { CreateBookingRequest } from '../../bookings/types/booking.dto'
+import { ApiRequestError } from '../../../shared/api/apiError'
 import { GENDERS } from '../../bookings/types/booking.enums'
 import type { Gender } from '../../bookings/types/booking.enums'
+import { Button, Space } from 'antd'
 import './FlightPassengerPage.css'
 interface Passenger {
     seatId: string
@@ -190,20 +192,29 @@ function PassengerForm({ scheduleId, seatIds }: { scheduleId: string, seatIds: s
 
                 {createBooking.isError && (
                     <p className="passenger-error" role="alert">
-                        Không thể tạo booking. Vui lòng thử lại.
+                        {createBooking.error instanceof ApiRequestError
+                            ? createBooking.error.detail
+                            : 'Không thể tạo booking. Vui lòng thử lại.'}
                     </p>
                 )}
 
                 <div className="passenger-form__actions">
-                    <button
-                        className="passenger-submit"
-                        type="submit"
-                        disabled={createBooking.isPending}
-                    >
-                        {createBooking.isPending
-                            ? 'Đang tạo booking...'
-                            : 'Tiếp tục'}
-                    </button>
+                    <Space wrap>
+                        <Button size="large" onClick={() => navigate(routeTo.flightSeats(scheduleId), {
+                            state: { scheduleId, seatIds },
+                        })}>
+                            Quay lại chọn ghế
+                        </Button>
+                        <button
+                            className="passenger-submit"
+                            type="submit"
+                            disabled={createBooking.isPending}
+                        >
+                            {createBooking.isPending
+                                ? 'Đang tạo booking...'
+                                : 'Tiếp tục đến booking'}
+                        </button>
+                    </Space>
                 </div>
             </form>
         </main>

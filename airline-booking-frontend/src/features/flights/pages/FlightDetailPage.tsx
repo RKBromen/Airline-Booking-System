@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Breadcrumb, Button, Card, Descriptions, Result, Space } from 'antd'
+import { Alert, Breadcrumb, Button, Card, Descriptions, Result, Space } from 'antd'
 import { Link, useParams } from 'react-router'
 import { ErrorMessage } from '../../../components/ui/ErrorMessage'
 import { ApiRequestError } from '../../../shared/api/apiError'
@@ -58,9 +58,16 @@ export function FlightDetailPage() {
         { key: 'aircraft', label: 'Máy bay', children: flight.aircraft_number },
       ]} />
       <Space style={{ marginTop: 24 }} wrap>
-        <Link to={routeTo.flightSeats(flight.id)}><Button type="primary">Chọn ghế</Button></Link>
+        {flight.bookable
+          ? <Link to={routeTo.flightSeats(flight.id)}><Button type="primary">Chọn ghế</Button></Link>
+          : <Button disabled>Lịch đã khởi hành</Button>}
         <Link to={ROUTES.FLIGHTS}><Button>Quay lại kết quả</Button></Link>
       </Space>
+      {!flight.bookable && (
+        <Alert className="flight-search-error" type="info" showIcon
+          message="Lịch bay này đã khởi hành"
+          description="Bạn vẫn có thể xem thông tin lịch bay nhưng không thể chọn ghế hoặc tạo booking." />
+      )}
     </Card>
   </>
 }

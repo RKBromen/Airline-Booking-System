@@ -1,11 +1,16 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { AdminHeader } from '../../components/layout/AdminHeader'
 import { ROUTES } from '../router/paths'
 import { Button, App, Dropdown } from 'antd'
 import { useAuth } from '../../features/auth/hooks/useAuth'
 import { useLogout } from '../../features/auth/hooks/useLogout'
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 export function PublicLayout() {
   const auth = useAuth()
+  const location = useLocation()
+  const adminArea = auth.roles.includes('ADMIN') && (location.pathname.startsWith('/admin') && location.pathname !== ROUTES.ADMIN_LOGIN || location.pathname.startsWith('/management'))
   const logout = useLogout()
   const { message } = App.useApp()
   const accountMenuItems = auth.isAuthenticated
@@ -25,7 +30,7 @@ export function PublicLayout() {
   return (
     <div className="public-layout">
       <a className="skip-link" href="#main-content">Đến nội dung chính</a>
-      <header className="site-header">
+      {adminArea ? <AdminHeader /> : <header className="site-header">
         <div className="site-header-inner">
           <Link className="brand" to={ROUTES.HOME} aria-label="Airline Booking — Trang chủ">
             <span className="brand-mark" aria-hidden="true">✈</span>
@@ -46,7 +51,7 @@ export function PublicLayout() {
                 Thanh toán
               </NavLink>
             )}
-            {auth.roles.includes('ADMIN') && <NavLink className="nav-link" to={ROUTES.ADMIN_USERS}>Quản trị</NavLink>}
+            {auth.roles.includes('ADMIN') && <NavLink className="nav-link" to={ROUTES.ADMIN_AIRCRAFTS}>Quản trị</NavLink>}
           </nav>
           <Dropdown className="header-account-menu" trigger={['click']} placement="bottomRight" menu={{ items: accountMenuItems, onClick: handleAccountMenuClick }}>
             <Button className="header-menu-button" aria-label="Mở menu tài khoản" title="Menu tài khoản">
@@ -54,9 +59,32 @@ export function PublicLayout() {
             </Button>
           </Dropdown>
         </div>
-      </header>
+      </header>}
       <main className="site-main" id="main-content"><Outlet /></main>
-      <footer className="site-footer"><span>Airline Booking System</span><span>Thông tin sân bay</span></footer>
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div className="site-footer-brand">
+            <Link className="brand" to={ROUTES.HOME}>
+              <span className="brand-mark" aria-hidden="true">✈</span>
+              <span>Airline<span className="brand-light">Booking</span></span>
+            </Link>
+            <p>Đồng hành cùng bạn trên mọi hành trình.</p>
+          </div>
+          <nav className="site-footer-links" aria-label="Liên kết cuối trang">
+            <strong>Khám phá</strong>
+            <Link to={ROUTES.HOME}>Tìm chuyến bay</Link>
+            <Link to={ROUTES.AIRPORTS}>Danh sách sân bay</Link>
+          </nav>
+          <div className="site-footer-note">
+            <strong>{adminArea ? 'Khu vực quản trị' : 'Đặt vé thuận tiện'}</strong>
+            <span>Tra cứu hành trình và quản lý thông tin đặt chỗ của bạn.</span>
+          </div>
+        </div>
+        <div className="site-footer-bottom">
+          <span>© {CURRENT_YEAR} Airline Booking</span>
+          <span>Chúc bạn có một chuyến bay tốt đẹp.</span>
+        </div>
+      </footer>
     </div>
   )
 }

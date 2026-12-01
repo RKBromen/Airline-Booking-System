@@ -2,7 +2,6 @@ package com.airline.airline_booking_system.auth.controller;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -29,6 +28,7 @@ import com.airline.airline_booking_system.user.service.AuthenticationService;
 import com.airline.airline_booking_system.user.service.RegistrationService;
 
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -57,9 +57,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, CsrfToken csrfToken) {
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, CsrfToken csrfToken, HttpServletResponse response) {
         csrfToken.getToken();
-        return withRefreshCookie(authenticationService.login(request));
+        return withRefreshCookie(authenticationService.login(request), response);
     }
 
     @GetMapping("/oauth2/google")
@@ -75,9 +75,9 @@ public class AuthController {
     }
 
     @PostMapping("/oauth2/exchange")
-    public ResponseEntity<?> exchangeOAuthCode(@Valid @RequestBody OAuthExchangeRequest request, CsrfToken csrfToken) {
+    public ResponseEntity<?> exchangeOAuthCode(@Valid @RequestBody OAuthExchangeRequest request, CsrfToken csrfToken, HttpServletResponse response) {
         csrfToken.getToken();
-        return withRefreshCookie(oauth2Service.exchange(request.code()));
+        return withRefreshCookie(oauth2Service.exchange(request.code()), response);
     }
 
     @GetMapping("/me")
@@ -94,13 +94,14 @@ public class AuthController {
     }
 
     @PostMapping("/refresh-token")
-    public ResponseEntity<?> refresh(@CookieValue(name = RefreshCookieFactory.COOKIE_NAME, required = false) String token) {
-        return withRefreshCookie(authenticationService.refresh(token));
+    public ResponseEntity<?> refresh(@CookieValue(name = RefreshCookieFactory.COOKIE_NAME, required = false) String token, HttpServletResponse response) {
+        return withRefreshCookie(authenticationService.refresh(token), response);
     }
 
-    private ResponseEntity<?> withRefreshCookie(AuthSession session) {
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookieFactory.issue(session.refreshToken()).toString())
-                .body(session.response());
+    private ResponseEntity<?> withRefreshCookie(AuthSession session, HttpServletResponse response) {
+        // Preserve Set-Cookie headers already emitted by Spring Security for CSRF.
+        response.addHeader(HttpHeaders.SET_COOKIE, cookieFactory.issue(session.refreshToken()).toString());
+        return ResponseEntity.ok().body(session.response());
     }
 
     private Users currentUser(Authentication authentication) {

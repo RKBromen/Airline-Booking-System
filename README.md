@@ -24,9 +24,21 @@ obtain an access token; Swagger sends the CSRF cookie/header automatically.
 Registration numbers and seat numbers are trimmed and stored uppercase.
 Registrations must be unique; seat numbers are unique within an aircraft but may
 repeat on other aircraft. Seat classes accepted by the API are exactly
-`ECONOMY`, `BUSINESS`, `FIRST`. Registration and seat number limits follow the
+`ECONOMY`, `PREMIUM_ECONOMY`, `BUSINESS`, `FIRST`. Registration and seat number limits follow the
 existing schema (50 and 10 characters). No database migration is required;
 existing unique constraints also protect concurrent requests.
+
+### Scheduled flight seat pricing
+
+When a flight schedule is created, each seat's initial price is calculated from
+the schedule's base price: Economy is 1x, Premium Economy is 1.25x, Business is
+1.5x, and First is 2x. Prices are rounded to two decimal places. Administrators
+may still update the price of an available seat individually; changing a
+schedule's base price does not overwrite custom seat prices.
+
+The public flight list shows all active `SCHEDULED` schedules, including
+departed schedules for reference. Departed schedules are view-only and cannot
+be booked.
 
 Invalid input returns `400`, missing aircraft `404`, and duplicate registration
 or seat number `409`. Anonymous access returns `401`; insufficient roles `403`.
@@ -110,6 +122,7 @@ REFRESH_TOKEN_EXPIRY_DAYS=30
 AUTH_COOKIE_SECURE=false
 FRONTEND_ORIGIN=http://localhost:3000
 OAUTH2_FRONTEND_REDIRECT_URI=http://localhost:3000/auth/callback
+VNPAY_RETURN_URL=http://localhost:3000/api/v1/payments/vnpay/return
 ```
 
 Thay `JWT_SECRET` bằng khóa ngẫu nhiên trước khi chạy. Có thể tạo khóa bằng
@@ -178,6 +191,12 @@ Nếu cổng 3000 đã được dùng, ví dụ đổi `FRONTEND_PORT=3001`, đ�
 `FRONTEND_ORIGIN=http://localhost:3001` và
 `OAUTH2_FRONTEND_REDIRECT_URI=http://localhost:3001/auth/callback` trong `.env` gốc,
 rồi chạy lại `docker compose up -d`. Khi đó mở frontend tại cổng 3001.
+Khi kiểm thử VNPay bằng tunnel công khai (ví dụ ngrok), tunnel phải đang hoạt động
+và trỏ đến cổng frontend. Cập nhật `FRONTEND_ORIGIN` và
+`OAUTH2_FRONTEND_REDIRECT_URI` theo URL tunnel, đồng thời đặt
+`VNPAY_RETURN_URL=https://<tunnel-host>/api/v1/payments/vnpay/return`.
+Sau đó chạy `docker compose up --build -d app` và tạo giao dịch thanh toán mới;
+URL callback đã ký trong giao dịch cũ không tự thay đổi khi cấu hình được cập nhật.
 Nếu đổi `APP_PORT`, dùng cổng mới khi truy cập trực tiếp backend/Swagger;
 Nginx vẫn gọi `app:8080`, không cần đổi `VITE_API_BASE_URL`.
 Cổng 8081 đang dành cho Kafka UI, nên không đặt `APP_PORT=8081` nếu chưa đổi
@@ -254,6 +273,14 @@ Trong Docker, ứng dụng kết nối MySQL qua tên dịch vụ `db`, không p
 `localhost`. Compose truyền cấu hình này qua biến môi trường để ghi đè
 `application.yml`. Nếu Compose báo thiếu `JWT_SECRET`, kiểm tra file `.env`
 gốc và bảo đảm đang chạy lệnh tại thư mục chứa `compose.yaml`.
+
+Nếu backend dừng với `Migration checksum mismatch`, kiểm tra bằng
+`docker compose logs --tail 200 app`. Giữ nguyên các migration đã áp dụng:
+V2 seed CUSTOMER, V3 tạo bảng xác thực, V5 seed các role mặc định.
+Migration tạo `outbox_events` dùng V6 để không trùng V5 đã lưu trong database.
+Sau khi cập nhật mã nguồn, chạy `docker compose up --build -d app`.
+Không sửa nội dung hoặc tái sử dụng số phiên bản migration đã chạy; thay đổi
+schema tiếp theo cần một migration mới. Không cần xóa volume MySQL để cập nhật.
 
 ## Authentication và User Management
 

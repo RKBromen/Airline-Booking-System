@@ -19,6 +19,7 @@ public class SearchFlight {
     private LocalDateTime arrival_time;
     private BigDecimal base_price;
     private Long seatAvailable;
+    private boolean bookable;
 
     public SearchFlight(String id, String flight_id, String departure_id, String arrival_id,
             LocalDateTime departure_time, LocalDateTime arrival_time, BigDecimal base_price, Long seatAvailable) {

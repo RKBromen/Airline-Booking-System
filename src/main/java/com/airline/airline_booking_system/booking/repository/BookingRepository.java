@@ -115,10 +115,7 @@ public interface BookingRepository extends JpaRepository<Bookings, String> {
                   SELECT p.id
                   FROM Payments p
                   WHERE p.bookings.id = b.id
-                    AND p.status IN (
-                        com.airline.airline_booking_system.payment.entity.Payments.PaymentStatus.PENDING,
-                        com.airline.airline_booking_system.payment.entity.Payments.PaymentStatus.SUCCESS
-                    )
+                    AND p.status = com.airline.airline_booking_system.payment.entity.Payments.PaymentStatus.SUCCESS
               )
             ORDER BY b.expires_at ASC
               """)

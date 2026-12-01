@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router'
 import { AircraftForm } from '../components/AircraftForm'
 import { useCreateAircraft } from '../hooks/useCreateAircraft'
 import { PageHeader } from '../../../components/ui/PageHeader'
-import { ROUTES, routeTo } from '../../../app/router/paths'
+import { useAircraftNavigation } from '../hooks/useAircraftNavigation'
 
 export function AircraftCreatePage() {
+  const { ROUTES, routeTo } = useAircraftNavigation()
   const mutation = useCreateAircraft()
   const navigate = useNavigate()
   const { message } = App.useApp()

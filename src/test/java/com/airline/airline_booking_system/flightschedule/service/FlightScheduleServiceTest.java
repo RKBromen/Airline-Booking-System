@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.mockito.ArgumentCaptor;
 
 import com.airline.airline_booking_system.aircraft.entity.AircraftSeats;
 import com.airline.airline_booking_system.aircraft.entity.Aircrafts;
@@ -104,7 +105,33 @@ class FlightScheduleServiceTest {
         assertEquals("HAN", response.arrivalAirportCode());
         assertEquals(FlightScheduleStatus.SCHEDULED, response.status());
         assertEquals(new BigDecimal("125.00"), response.basePrice());
-        verify(flightSeatRepository).saveAll(anyList());
+        ArgumentCaptor<List<com.airline.airline_booking_system.flightschedule.entity.FlightSeats>> seatsCaptor =
+                ArgumentCaptor.forClass(List.class);
+        verify(flightSeatRepository).saveAll(seatsCaptor.capture());
+        assertEquals(new BigDecimal("125.00"), seatsCaptor.getValue().get(0).getPrice());
+        assertEquals(com.airline.airline_booking_system.flightschedule.enums.FlightSeatStatus.AVAILABLE,
+                seatsCaptor.getValue().get(0).getStatus());
+    }
+
+    @Test
+    void createScheduleAppliesPricesBySeatClass() {
+        var premiumEconomySeat = new AircraftSeats(
+                UUID.randomUUID().toString(), aircraft, "1D", SeatClass.PREMIUM_ECONOMY);
+        var businessSeat = new AircraftSeats(UUID.randomUUID().toString(), aircraft, "1B", SeatClass.BUSINESS);
+        var firstSeat = new AircraftSeats(UUID.randomUUID().toString(), aircraft, "1C", SeatClass.FIRST);
+        when(aircraftSeatRepository.findByAircraftsIdOrderBySeatNumberAsc(aircraft.getId()))
+                .thenReturn(List.of(aircraftSeat, premiumEconomySeat, businessSeat, firstSeat));
+
+        service.createSchedule(request);
+
+        ArgumentCaptor<List<com.airline.airline_booking_system.flightschedule.entity.FlightSeats>> seatsCaptor =
+                ArgumentCaptor.forClass(List.class);
+        verify(flightSeatRepository).saveAll(seatsCaptor.capture());
+        var seats = seatsCaptor.getValue();
+        assertEquals(new BigDecimal("125.00"), seats.get(0).getPrice());
+        assertEquals(new BigDecimal("156.25"), seats.get(1).getPrice());
+        assertEquals(new BigDecimal("187.50"), seats.get(2).getPrice());
+        assertEquals(new BigDecimal("250.00"), seats.get(3).getPrice());
     }
 
     @Test
@@ -150,7 +177,7 @@ class FlightScheduleServiceTest {
     @Test
     void rejectsCancellationWithActiveBookingsAndInvalidStateTransitions() {
         FlightSchedules schedule = schedule(FlightScheduleStatus.SCHEDULED);
-        when(scheduleRepository.findById(schedule.getId())).thenReturn(Optional.of(schedule));
+        when(scheduleRepository.findByIdForUpdate(schedule.getId())).thenReturn(Optional.of(schedule));
         when(scheduleRepository.countActiveBookings(schedule.getId(), BookingStatus.CANCELLED,
                 BookingStatus.EXPIRED)).thenReturn(1L);
 
@@ -165,7 +192,7 @@ class FlightScheduleServiceTest {
     @Test
     void advancesScheduleThroughLifecycle() {
         FlightSchedules schedule = schedule(FlightScheduleStatus.SCHEDULED);
-        when(scheduleRepository.findById(schedule.getId())).thenReturn(Optional.of(schedule));
+        when(scheduleRepository.findByIdForUpdate(schedule.getId())).thenReturn(Optional.of(schedule));
         when(scheduleRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         assertEquals(FlightScheduleStatus.BOARDING,
@@ -188,5 +215,70 @@ class FlightScheduleServiceTest {
         FlightSchedules schedule = new FlightSchedules(UUID.randomUUID().toString(), flight, aircraft, departure,
                 arrival, request.basePrice(), status);
         return schedule;
+    }
+
+    @Test
+    void updateDetailsPreservesCustomSeatPricesAndExcludesCurrentScheduleFromConflictCheck() {
+        var schedule = schedule(FlightScheduleStatus.SCHEDULED);
+        when(scheduleRepository.findByIdForUpdate(schedule.getId())).thenReturn(Optional.of(schedule));
+        when(scheduleRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+        var seat = new com.airline.airline_booking_system.flightschedule.entity.FlightSeats(
+                UUID.randomUUID().toString(), schedule, aircraftSeat,
+                com.airline.airline_booking_system.flightschedule.enums.FlightSeatStatus.AVAILABLE, new BigDecimal("200.00"));
+        when(flightSeatRepository.findByScheduleIdForUpdate(schedule.getId())).thenReturn(List.of(seat));
+        var changed = new FlightScheduleRequest(request.flightId(), request.aircraftId(), departure.plusDays(1),
+                arrival.plusDays(1), new BigDecimal("300.00"));
+        var response = service.updateSchedule(UUID.fromString(schedule.getId()), changed);
+        assertEquals(changed.departureTime(), response.departureTime());
+        assertEquals(new BigDecimal("300.00"), response.basePrice());
+        assertEquals(new BigDecimal("200.00"), seat.getPrice());
+        verify(scheduleRepository).findOverlappingSchedule(aircraft.getId(), changed.departureTime(), changed.arrivalTime(),
+                FlightScheduleStatus.CANCELLED, schedule.getId());
+        verify(flightSeatRepository, never()).deleteAll(anyList());
+    }
+
+    @Test
+    void updateDetailsRejectsAnyExistingBooking() {
+        var schedule = schedule(FlightScheduleStatus.SCHEDULED);
+        when(scheduleRepository.findByIdForUpdate(schedule.getId())).thenReturn(Optional.of(schedule));
+        when(scheduleRepository.countBookings(schedule.getId())).thenReturn(1L);
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+                () -> service.updateSchedule(UUID.fromString(schedule.getId()), request)).getStatusCode());
+        verify(scheduleRepository, never()).save(any());
+    }
+
+    @Test
+    void seatPriceRejectsHeldBookedAndForeignSeats() {
+        var schedule = schedule(FlightScheduleStatus.SCHEDULED);
+        when(scheduleRepository.findByIdForUpdate(schedule.getId())).thenReturn(Optional.of(schedule));
+        var seat = new com.airline.airline_booking_system.flightschedule.entity.FlightSeats(
+                UUID.randomUUID().toString(), schedule, aircraftSeat,
+                com.airline.airline_booking_system.flightschedule.enums.FlightSeatStatus.HELD, new BigDecimal("125.00"));
+        when(flightSeatRepository.findByScheduleIdForUpdate(schedule.getId())).thenReturn(List.of(seat));
+        for (var status : List.of(com.airline.airline_booking_system.flightschedule.enums.FlightSeatStatus.HELD,
+                com.airline.airline_booking_system.flightschedule.enums.FlightSeatStatus.BOOKED)) {
+            seat.setStatus(status);
+            assertThrows(ResponseStatusException.class, () -> service.updateSeatPrice(UUID.fromString(schedule.getId()),
+                    UUID.fromString(seat.getId()), new BigDecimal("150.00")));
+        }
+        assertThrows(EntityNotFoundException.class, () -> service.updateSeatPrice(UUID.fromString(schedule.getId()),
+                UUID.randomUUID(), new BigDecimal("150.00")));
+        verify(flightSeatRepository, never()).save(any());
+    }
+
+    @Test
+    void changesAvailableSeatPriceAndRejectsTerminalSchedule() {
+        var schedule = schedule(FlightScheduleStatus.SCHEDULED);
+        when(scheduleRepository.findByIdForUpdate(schedule.getId())).thenReturn(Optional.of(schedule));
+        var seat = new com.airline.airline_booking_system.flightschedule.entity.FlightSeats(
+                UUID.randomUUID().toString(), schedule, aircraftSeat,
+                com.airline.airline_booking_system.flightschedule.enums.FlightSeatStatus.AVAILABLE, new BigDecimal("125.00"));
+        when(flightSeatRepository.findByScheduleIdForUpdate(schedule.getId())).thenReturn(List.of(seat));
+        when(flightSeatRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+        assertEquals(new BigDecimal("150.00"), service.updateSeatPrice(UUID.fromString(schedule.getId()),
+                UUID.fromString(seat.getId()), new BigDecimal("150.00")).price());
+        schedule.setStatus(FlightScheduleStatus.DEPARTED);
+        assertThrows(ResponseStatusException.class, () -> service.updateSeatPrice(UUID.fromString(schedule.getId()),
+                UUID.fromString(seat.getId()), new BigDecimal("175.00")));
     }
 }

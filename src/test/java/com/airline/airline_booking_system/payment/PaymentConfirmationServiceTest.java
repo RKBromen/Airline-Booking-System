@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -59,7 +60,7 @@ public class PaymentConfirmationServiceTest {
         booking.setUsers(user);
         booking.setStatus(BookingStatus.PENDING);
         booking.setTotal_amount(new BigDecimal("1500000"));
-        booking.setExpires_at(LocalDateTime.now().plusMinutes(15));
+        booking.setExpires_at(LocalDateTime.now(ZoneOffset.UTC).plusMinutes(10));
     }
 
     @Test
@@ -153,7 +154,7 @@ public class PaymentConfirmationServiceTest {
 
     @Test
     void preparePayment_shouldCreatePayment_whenBookingHasExpired() {
-        booking.setExpires_at(LocalDateTime.now().minusMinutes(1));
+        booking.setExpires_at(LocalDateTime.now(ZoneOffset.UTC).minusMinutes(1));
 
         when(bookingRepository.findByIdForUpdate(bookingId)).thenReturn(Optional.of(booking));
 

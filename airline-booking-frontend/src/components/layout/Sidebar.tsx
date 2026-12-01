@@ -8,7 +8,12 @@ export function Sidebar() {
   return <div className="management-sidebars">
     <aside className="management-sidebar" aria-label="Khu vực quản lý">
       <p className="eyebrow">Khu vực quản lý</p>
-      <NavLink to={ROUTES.AIRCRAFTS}>Máy bay</NavLink>
+      <NavLink to={isAdmin ? ROUTES.ADMIN_AIRCRAFTS : ROUTES.AIRCRAFTS}>Máy bay</NavLink>
+      {isAdmin && <>
+        <NavLink to={ROUTES.ADMIN_AIRPORTS}>Sân bay</NavLink>
+        <NavLink to={ROUTES.ADMIN_FLIGHTS}>Tuyến bay</NavLink>
+        <NavLink to={ROUTES.ADMIN_SCHEDULES}>Lịch bay</NavLink>
+      </>}
       <NavLink to={ROUTES.ADMIN_BOOKINGS}>Booking</NavLink>
       <NavLink to={ROUTES.ADMIN_PAYMENTS}>Thanh toán</NavLink>
     </aside>

@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.airline.airline_booking_system.booking.entity.Bookings;
+import com.airline.airline_booking_system.booking.repository.BookingPassengerRepository;
 import com.airline.airline_booking_system.booking.repository.BookingRepository;
 import com.airline.airline_booking_system.flightschedule.entity.FlightSeats;
 import com.airline.airline_booking_system.flightschedule.enums.FlightSeatStatus;
@@ -19,12 +20,15 @@ import jakarta.transaction.Transactional;
 @Service
 public class BookingExpirationProcessor {
     private final BookingRepository bookingRepository;
+    private final BookingPassengerRepository bookingPassengerRepository;
     private final FlightSeatRepository flightSeatRepository;
     private final PaymentRepository paymentRepository;
 
-    public BookingExpirationProcessor(BookingRepository bookingRepository, FlightSeatRepository flightSeatRepository,
-            PaymentRepository paymentRepository) {
+    public BookingExpirationProcessor(BookingRepository bookingRepository,
+            BookingPassengerRepository bookingPassengerRepository,
+            FlightSeatRepository flightSeatRepository, PaymentRepository paymentRepository) {
         this.bookingRepository = bookingRepository;
+        this.bookingPassengerRepository = bookingPassengerRepository;
         this.flightSeatRepository = flightSeatRepository;
         this.paymentRepository = paymentRepository;
     }
@@ -54,13 +58,6 @@ public class BookingExpirationProcessor {
             return;
         }
 
-        boolean hasPendingPayment = paymentRepository.existsByBookingIdAndStatus(
-                bookingId, Payments.PaymentStatus.PENDING);
-
-        if (hasPendingPayment) {
-            return;
-        }
-
         List<FlightSeats> heldSeats = flightSeatRepository.findHeldSeatsByBookingIdForUpdate(
                 bookingId);
 
@@ -70,6 +67,7 @@ public class BookingExpirationProcessor {
             seat.setHeld_until(null);
         }
 
+        bookingPassengerRepository.clearSeatAssignmentsByBookingId(bookingId);
         booking.setStatus(Bookings.BookingStatus.EXPIRED);
         booking.setUpdated_at(now);
 

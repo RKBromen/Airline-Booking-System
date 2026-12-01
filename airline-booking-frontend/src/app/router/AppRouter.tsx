@@ -42,6 +42,13 @@ import { AdminUserDetailPage } from '../../features/users/pages/AdminUserDetailP
 import { AdminUserEditPage } from '../../features/users/pages/AdminUserEditPage'
 import { RolesPage } from '../../features/users/pages/RolesPage'
 import { AuthLayout } from '../layouts/AuthLayout'
+import { AdminAirportListPage, AdminAirportDetailPage, AdminAirportFormPage } from '../../features/airports/pages/AdminAirportPages'
+import { AdminFlightListPage, AdminFlightDetailPage, AdminFlightFormPage } from '../../features/flights/pages/AdminFlightPages'
+import { AdminScheduleListPage, AdminScheduleDetailPage, AdminScheduleCreatePage, AdminScheduleEditPage, AdminScheduleSeatsPage } from '../../features/flight-schedules/pages/AdminSchedulePages'
+
+function ProtectedAdminLayout() {
+  return <SessionBoundary><ProtectedRoute loginPath={ROUTES.ADMIN_LOGIN}><RoleGuard roles={['ADMIN']}><ManagementLayout /></RoleGuard></ProtectedRoute></SessionBoundary>
+}
 
 function ProtectedCustomerLayout() {
   return <SessionBoundary><ProtectedRoute><RoleGuard roles={['CUSTOMER']}><Outlet /></RoleGuard></ProtectedRoute></SessionBoundary>
@@ -97,6 +104,27 @@ export function AppRouter() {
             <Route path={ROUTES.PROFILE_LINKED_ACCOUNTS} element={<LinkedAccountsPage />} />
           </Route>
 
+          <Route element={<ProtectedAdminLayout />}>
+            <Route path="/admin" element={<Navigate to={ROUTES.ADMIN_AIRCRAFTS} replace />} />
+            <Route path={ROUTES.ADMIN_AIRCRAFTS} element={<AircraftListPage />} />
+            <Route path={ROUTES.ADMIN_AIRCRAFT_DETAIL} element={<AircraftDetailPage />} />
+            <Route path={ROUTES.ADMIN_AIRCRAFT_NEW} element={<AircraftCreatePage />} />
+            <Route path={ROUTES.ADMIN_AIRCRAFT_EDIT} element={<AircraftEditPage />} />
+            <Route path={ROUTES.ADMIN_AIRCRAFT_SEATS} element={<AircraftSeatsPage />} />
+            <Route path={ROUTES.ADMIN_AIRPORTS} element={<AdminAirportListPage />} />
+            <Route path={ROUTES.ADMIN_AIRPORT_DETAIL} element={<AdminAirportDetailPage />} />
+            <Route path={ROUTES.ADMIN_AIRPORT_NEW} element={<AdminAirportFormPage />} />
+            <Route path={ROUTES.ADMIN_AIRPORT_EDIT} element={<AdminAirportFormPage />} />
+            <Route path={ROUTES.ADMIN_FLIGHTS} element={<AdminFlightListPage />} />
+            <Route path={ROUTES.ADMIN_FLIGHT_DETAIL} element={<AdminFlightDetailPage />} />
+            <Route path={ROUTES.ADMIN_FLIGHT_NEW} element={<AdminFlightFormPage />} />
+            <Route path={ROUTES.ADMIN_FLIGHT_EDIT} element={<AdminFlightFormPage />} />
+            <Route path={ROUTES.ADMIN_SCHEDULES} element={<AdminScheduleListPage />} />
+            <Route path={ROUTES.ADMIN_SCHEDULE_DETAIL} element={<AdminScheduleDetailPage />} />
+            <Route path={ROUTES.ADMIN_SCHEDULE_NEW} element={<AdminScheduleCreatePage />} />
+            <Route path={ROUTES.ADMIN_SCHEDULE_EDIT} element={<AdminScheduleEditPage />} />
+            <Route path={ROUTES.ADMIN_SCHEDULE_SEATS} element={<AdminScheduleSeatsPage />} />
+          </Route>
           <Route element={<ProtectedManagementLayout />}>
             <Route path={ROUTES.AIRCRAFTS} element={<AircraftListPage />} />
             <Route path={ROUTES.AIRCRAFT_DETAIL} element={<AircraftDetailPage />} />

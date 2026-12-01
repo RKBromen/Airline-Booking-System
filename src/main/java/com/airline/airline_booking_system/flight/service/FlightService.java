@@ -15,7 +15,6 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -30,7 +29,10 @@ public class FlightService {
     private final AirportRepository airportRepository;
 
     public List<FlightResponse> getFlights(String keyword, FlightStatus status) {
-        Specification<Flights> filter = (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
+        Specification<Flights> filter = (root, query, criteriaBuilder) -> {
+            query.orderBy(criteriaBuilder.asc(root.get("flight_number")));
+            return criteriaBuilder.conjunction();
+        };
         if (status != null) {
             filter = filter.and((root, query, criteriaBuilder) ->
                     criteriaBuilder.equal(root.get("status"), status));
@@ -45,7 +47,7 @@ public class FlightService {
                     criteriaBuilder.like(criteriaBuilder.lower(root.get("arrival_airport_id").get("code")),
                             pattern, '\\')));
         }
-        return flightRepository.findAll(filter, Sort.by("flight_number")).stream().map(this::toResponse).toList();
+        return flightRepository.findAll(filter).stream().map(this::toResponse).toList();
     }
 
     public FlightResponse getFlight(UUID id) {

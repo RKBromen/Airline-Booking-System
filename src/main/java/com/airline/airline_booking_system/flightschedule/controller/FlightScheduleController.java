@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import com.airline.airline_booking_system.flightschedule.dto.FlightSeatPriceRequest;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -71,5 +73,21 @@ public class FlightScheduleController {
     public FlightScheduleResponse updateStatus(@PathVariable UUID id,
             @Valid @RequestBody FlightScheduleStatusRequest request) {
         return scheduleService.updateStatus(id, request.status());
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Update schedule details", description = "ADMIN required. Only scheduled flights without bookings can change route, aircraft, time or base price.")
+    @SecurityRequirement(name = "bearerAuth")
+    public FlightScheduleResponse updateSchedule(@PathVariable UUID id,
+            @Valid @RequestBody FlightScheduleRequest request) {
+        return scheduleService.updateSchedule(id, request);
+    }
+
+    @PatchMapping("/{id}/seats/{seatId}/price")
+    @Operation(summary = "Update seat price", description = "ADMIN required. Only available seats on scheduled flights can change price.")
+    @SecurityRequirement(name = "bearerAuth")
+    public FlightScheduleSeatResponse updateSeatPrice(@PathVariable UUID id, @PathVariable UUID seatId,
+            @Valid @RequestBody FlightSeatPriceRequest request) {
+        return scheduleService.updateSeatPrice(id, seatId, request.price());
     }
 }

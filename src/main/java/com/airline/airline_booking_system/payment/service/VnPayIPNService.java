@@ -13,10 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.airline.airline_booking_system.booking.entity.BookingPassengers;
 import com.airline.airline_booking_system.booking.entity.Bookings;
+import com.airline.airline_booking_system.booking.repository.BookingPassengerRepository;
 import com.airline.airline_booking_system.booking.repository.BookingRepository;
 import com.airline.airline_booking_system.flightschedule.entity.FlightSeats;
 import com.airline.airline_booking_system.flightschedule.enums.FlightSeatStatus;
 import com.airline.airline_booking_system.flightschedule.repository.FlightSeatRepository;
+import com.airline.airline_booking_system.outbox.event.BookingCancelledEvent;
 import com.airline.airline_booking_system.outbox.event.BookingConfirmedEvent;
 import com.airline.airline_booking_system.outbox.service.OutboxEventService;
 import com.airline.airline_booking_system.payment.dto.VnPayIPNResponse;
@@ -33,6 +35,7 @@ public class VnPayIPNService {
     private final VnPaySignatureService signatureService;
     private final PaymentRepository paymentRepository;
     private final BookingRepository bookingRepository;
+    private final BookingPassengerRepository bookingPassengerRepository;
     private final FlightSeatRepository flightSeatRepository;
     private final OutboxEventService outboxEventService;
 
@@ -138,6 +141,15 @@ public class VnPayIPNService {
         }
 
         if (payment.getStatus() == Payments.PaymentStatus.FAILED) {
+            if ("24".equals(responseCode)
+                    && booking.getStatus() == Bookings.BookingStatus.PENDING) {
+                cancelBookingAndReleaseSeats(booking, bookingId, now());
+                return response("00", "Confirm Success");
+            }
+            if ("24".equals(responseCode)
+                    && booking.getStatus() == Bookings.BookingStatus.CANCELLED) {
+                return response("00", "Confirm Success");
+            }
             return response("02", "Transaction already processed");
         }
 
@@ -145,12 +157,17 @@ public class VnPayIPNService {
             return response("05", "Invalid payment status");
         }
 
-        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        LocalDateTime now = now();
 
         // 11. Failed transaction
         if (!success) {
             payment.setStatus(Payments.PaymentStatus.FAILED);
             paymentRepository.save(payment);
+
+            if ("24".equals(responseCode)
+                    && booking.getStatus() == Bookings.BookingStatus.PENDING) {
+                cancelBookingAndReleaseSeats(booking, bookingId, now);
+            }
 
             return response("00", "Confirm Success");
         }
@@ -176,6 +193,7 @@ public class VnPayIPNService {
                 booking.setUpdated_at(now);
 
                 flightSeatRepository.releaseHeldSeats(bookingId);
+                bookingPassengerRepository.clearSeatAssignmentsByBookingId(bookingId);
 
                 bookingRepository.save(booking);
             }
@@ -217,6 +235,7 @@ public class VnPayIPNService {
             booking.setUpdated_at(now);
 
             flightSeatRepository.releaseHeldSeats(bookingId);
+            bookingPassengerRepository.clearSeatAssignmentsByBookingId(bookingId);
 
             bookingRepository.save(booking);
 
@@ -273,5 +292,43 @@ public class VnPayIPNService {
 
     private VnPayIPNResponse response(String code, String message) {
         return new VnPayIPNResponse(code, message);
+    }
+
+    private LocalDateTime now() {
+        return LocalDateTime.now(ZoneOffset.UTC);
+    }
+
+    private void cancelBookingAndReleaseSeats(Bookings booking, String bookingId, LocalDateTime now) {
+        List<FlightSeats> heldSeats = flightSeatRepository
+                .findHeldSeatsByBookingIdForUpdate(bookingId);
+        List<String> seatIds = heldSeats.stream()
+                .map(FlightSeats::getId)
+                .toList();
+
+        int releasedSeats = flightSeatRepository.releaseHeldSeats(bookingId);
+        if (releasedSeats != seatIds.size()) {
+            throw new IllegalStateException(
+                    "Failed to release all held seats. Expected: "
+                            + seatIds.size() + ", Released: " + releasedSeats);
+        }
+        bookingPassengerRepository.clearSeatAssignmentsByBookingId(bookingId);
+
+        booking.setStatus(Bookings.BookingStatus.CANCELLED);
+        booking.setUpdated_at(now);
+        bookingRepository.save(booking);
+
+        BookingCancelledEvent event = new BookingCancelledEvent(
+                booking.getId(),
+                booking.getBookingCode(),
+                booking.getUsers().getId(),
+                booking.getFlight_schedules().getId(),
+                booking.getTotal_amount(),
+                seatIds,
+                now);
+        outboxEventService.saveEvent(
+                booking.getId(),
+                "BookingCancelledEvent",
+                "booking-cancelled",
+                event);
     }
 }

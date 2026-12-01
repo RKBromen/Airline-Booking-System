@@ -68,7 +68,7 @@ public class VnPayPaymentUrlProvider implements PaymentUrlProvider {
         params.put("vnp_ReturnUrl", returnUrl);
         params.put("vnp_IpAddr", clientIp);
         params.put("vnp_CreateDate", now.format(DATE_FORMAT));
-        params.put("vnp_ExpireDate", now.plusMinutes(15).format(DATE_FORMAT));
+        params.put("vnp_ExpireDate", now.plusMinutes(10).format(DATE_FORMAT));
 
         String hashData = buildHashData(params);
 
