@@ -7,7 +7,6 @@ import { ApiRequestError } from '../../../shared/api/apiError'
 import { GENDERS } from '../../bookings/types/booking.enums'
 import type { Gender } from '../../bookings/types/booking.enums'
 import './FlightPassengerPage.css'
-import axios from 'axios'
 interface Passenger {
     seatId: string
     fullName: string
