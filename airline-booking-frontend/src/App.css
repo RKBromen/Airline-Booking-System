@@ -188,8 +188,10 @@
 .seat-class-benefit p { margin: 10px 0 0; color: #526461; font-size: 13px; line-height: 1.55; }
 .seat-class-benefit-business { border-color: #b6a36a; background: #fffdf6; }
 .seat-class-benefit-first { border-color: #9c87c3; background: #faf8ff; }
-.seat-status-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
-.flight-seat { min-height: 96px; padding: 8px; border: 1px solid #dce7e5; border-radius: 8px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #18302f; cursor: pointer; font: inherit; }
+.seat-status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; max-width: 960px; }
+.flight-seat { width: 100%; min-width: 0; min-height: 120px; padding: 10px 8px; border: 1px solid #dce7e5; border-radius: 10px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #18302f; cursor: pointer; font: inherit; }
+.flight-seat-class { max-width: 100%; color: #126a68; font-size: 12px; font-weight: 650; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.flight-seat-price { font-weight: 650; }
 .flight-seat.available { border-color: #83c4bf; background: #f3faf9; }
 .flight-seat.available:hover, .flight-seat.selected { border-color: #126a68; background: #d9f1ee; }
 .flight-seat.unavailable { background: #f2f4f4; color: #98a4a2; cursor: not-allowed; }

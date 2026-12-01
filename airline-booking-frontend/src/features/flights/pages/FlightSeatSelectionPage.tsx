@@ -20,24 +20,28 @@ function seatStatusLabel(status: FlightSeatStatus) {
   return 'Đã đặt'
 }
 
-const seatClassBenefits: Record<SeatClass, { label: string; priceLabel: string; description: string }> = {
+const seatClassBenefits: Record<SeatClass, { label: string; seatLabel: string; priceLabel: string; description: string }> = {
   ECONOMY: {
     label: 'Economy · Phổ thông',
+    seatLabel: 'Phổ thông',
     priceLabel: '1× giá gốc',
     description: 'Ghế tiêu chuẩn, phù hợp với hành khách ưu tiên mức giá tiết kiệm.',
   },
   PREMIUM_ECONOMY: {
     label: 'Premium Economy · Phổ thông đặc biệt',
+    seatLabel: 'Phổ thông đặc biệt',
     priceLabel: '1,25× giá gốc',
     description: 'Ghế rộng và chỗ để chân thoải mái hơn Economy, kèm ưu tiên lên máy bay.',
   },
   BUSINESS: {
     label: 'Business · Thương gia',
+    seatLabel: 'Thương gia',
     priceLabel: '1,5× giá gốc',
     description: 'Ghế rộng hơn, ưu tiên làm thủ tục và lên máy bay, kèm suất ăn cao cấp và quyền sử dụng phòng chờ.',
   },
   FIRST: {
     label: 'First · Hạng nhất',
+    seatLabel: 'Hạng nhất',
     priceLabel: '2× giá gốc',
     description: 'Không gian riêng tư, ghế ngả phẳng, dịch vụ đón tiễn và hỗ trợ cá nhân hóa.',
   },
@@ -135,9 +139,11 @@ export function FlightSeatSelectionPage() {
                 aria-label={`${seat.seatNumber}, ${seat.seatClass}, ${seatStatusLabel(seat.status)}, ${formatCurrency(seat.price)}`}
                 onClick={() => toggleSeat(seat.id)}>
                 <strong>{seat.seatNumber}</strong>
-                <Tag>{seatClassBenefits[seat.seatClass].label}</Tag>
+                <span className="flight-seat-class" title={seatClassBenefits[seat.seatClass].label}>
+                  {seatClassBenefits[seat.seatClass].seatLabel}
+                </span>
                 <span>{selected ? 'Đã chọn' : seatStatusLabel(seat.status)}</span>
-                <span>{formatCurrency(seat.price)}</span>
+                <span className="flight-seat-price">{formatCurrency(seat.price)}</span>
               </button>
             })}
           </div>
