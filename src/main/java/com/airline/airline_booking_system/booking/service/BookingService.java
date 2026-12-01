@@ -126,7 +126,7 @@ public class BookingService {
                 validateFlightSchedule(schedule);
 
                 LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
-                LocalDateTime expiresAt = now.plusMinutes(15);
+                LocalDateTime expiresAt = now.plusMinutes(10);
 
                 // 3. Tìm các ghế, xác minh thuộc cùng lịch bay
                 // LinkedHashMap giữ thứ tự ghế theo request
@@ -229,6 +229,7 @@ public class BookingService {
                                         gender,
                                         passenger.documentNumber(),
                                         now);
+                        bookingPassenger.setSeatNumberSnapshot(seat.getSeats().getSeatNumber());
 
                         passengers.add(bookingPassenger);
 
@@ -335,6 +336,13 @@ public class BookingService {
                 if (releasedCount != seatIds.size()) {
                         throw new IllegalStateException(
                                         "Số lượng ghế được giải phóng không khớp");
+                }
+
+                int clearedAssignments = bookingPassengerRepository.clearSeatAssignmentsByBookingId(
+                                booking.getId());
+                if (clearedAssignments != seatIds.size()) {
+                        throw new IllegalStateException(
+                                        "Số lượng liên kết ghế hành khách được gỡ không khớp");
                 }
 
                 // 7. Cập nhật trạng thái booking

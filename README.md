@@ -110,6 +110,7 @@ REFRESH_TOKEN_EXPIRY_DAYS=30
 AUTH_COOKIE_SECURE=false
 FRONTEND_ORIGIN=http://localhost:3000
 OAUTH2_FRONTEND_REDIRECT_URI=http://localhost:3000/auth/callback
+VNPAY_RETURN_URL=http://localhost:3000/api/v1/payments/vnpay/return
 ```
 
 Thay `JWT_SECRET` bằng khóa ngẫu nhiên trước khi chạy. Có thể tạo khóa bằng
@@ -178,6 +179,12 @@ Nếu cổng 3000 đã được dùng, ví dụ đổi `FRONTEND_PORT=3001`, đ�
 `FRONTEND_ORIGIN=http://localhost:3001` và
 `OAUTH2_FRONTEND_REDIRECT_URI=http://localhost:3001/auth/callback` trong `.env` gốc,
 rồi chạy lại `docker compose up -d`. Khi đó mở frontend tại cổng 3001.
+Khi kiểm thử VNPay bằng tunnel công khai (ví dụ ngrok), tunnel phải đang hoạt động
+và trỏ đến cổng frontend. Cập nhật `FRONTEND_ORIGIN` và
+`OAUTH2_FRONTEND_REDIRECT_URI` theo URL tunnel, đồng thời đặt
+`VNPAY_RETURN_URL=https://<tunnel-host>/api/v1/payments/vnpay/return`.
+Sau đó chạy `docker compose up --build -d app` và tạo giao dịch thanh toán mới;
+URL callback đã ký trong giao dịch cũ không tự thay đổi khi cấu hình được cập nhật.
 Nếu đổi `APP_PORT`, dùng cổng mới khi truy cập trực tiếp backend/Swagger;
 Nginx vẫn gọi `app:8080`, không cần đổi `VITE_API_BASE_URL`.
 Cổng 8081 đang dành cho Kafka UI, nên không đặt `APP_PORT=8081` nếu chưa đổi

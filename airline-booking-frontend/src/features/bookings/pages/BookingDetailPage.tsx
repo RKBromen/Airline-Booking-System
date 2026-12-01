@@ -11,7 +11,7 @@ export function BookingDetailPage() {
         isPending,
         isError,
         error,
-    } = useBookingDetail(bookingId ?? '')
+    } = useBookingDetail(bookingId ?? '', true)
 
     if (isPending) {
         return <p>Đang tải thông tin booking...</p>

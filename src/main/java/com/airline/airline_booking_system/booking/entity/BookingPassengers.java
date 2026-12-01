@@ -29,6 +29,8 @@ public class BookingPassengers {
     @ManyToOne
     @JoinColumn(name = "flight_seat_id")
     private FlightSeats flightSeats;
+    @Column(name = "seat_number_snapshot", length = 10)
+    private String seatNumberSnapshot;
     @Column(nullable = false)
     private String full_name;
     private LocalDate date_of_birth;
