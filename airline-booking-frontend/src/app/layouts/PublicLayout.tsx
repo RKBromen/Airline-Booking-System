@@ -40,6 +40,11 @@ export function PublicLayout() {
           <nav className="site-nav" aria-label="Điều hướng chính">
             <NavLink className="nav-link" to={ROUTES.HOME}>Tìm chuyến bay</NavLink>
             <NavLink className="nav-link" to={ROUTES.AIRPORTS}>Sân bay</NavLink>
+            {auth.roles.includes('CUSTOMER') && (
+              <NavLink className="nav-link" to={ROUTES.MY_BOOKINGS}>
+                Lịch sử đặt vé
+              </NavLink>
+            )}
             {auth.roles.some(role => role === 'ADMIN' || role === 'STAFF') &&
               <NavLink className="nav-link" to={ROUTES.AIRCRAFTS}>Máy bay</NavLink>}
             {auth.roles.some(role => role === 'ADMIN' || role === 'STAFF') && (
