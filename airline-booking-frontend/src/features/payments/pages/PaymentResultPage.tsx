@@ -115,14 +115,28 @@ export function PaymentResultPage() {
             {isPending && <Alert type="info" showIcon message="Đang chờ phản hồi từ cổng thanh toán" />}
             {isExpiredUnconfirmed && <Alert type="warning" showIcon message="Không thanh toán lại cho booking này trước khi kiểm tra trạng thái giao dịch với VNPay." />}
             {isPaidButNotConfirmed && <Alert type="warning" showIcon message="Giao dịch đã được ghi nhận; cần đối soát booking hoặc hoàn tiền." />}
+            <Card title="Chi tiết booking" className="booking-card">
+                <Descriptions column={{ xs: 1, sm: 2 }} items={[
+                    { key: 'booking', label: 'Mã booking', children: <strong>{booking.bookingCode}</strong> },
+                    { key: 'booking-status', label: 'Trạng thái booking', children: <Tag color={booking.status === 'CONFIRMED' ? 'success' : booking.status === 'PENDING' ? 'processing' : 'default'}>{booking.status}</Tag> },
+                    { key: 'flight', label: 'Chuyến bay', children: booking.flight.flight_number },
+                    { key: 'route', label: 'Hành trình', children: <strong>{booking.flight.departureAirport} → {booking.flight.arrivalAirport}</strong> },
+                    { key: 'departure', label: 'Khởi hành', children: formatDate(booking.flight.departureTime) },
+                    { key: 'passenger-count', label: 'Số hành khách', children: booking.passengers.length },
+                    ...booking.passengers.map((passenger, index) => ({
+                        key: `passenger-${passenger.id}`,
+                        label: `Hành khách ${index + 1}`,
+                        children: `${passenger.fullName} · Ghế ${passenger.seatNumber}`,
+                    })),
+                    { key: 'total', label: 'Tổng tiền booking', children: <strong>{formatMoney(booking.totalAmount)}</strong> },
+                ]} />
+            </Card>
             <Card title="Thông tin giao dịch" className="booking-card">
                 <Descriptions column={{ xs: 1, sm: 2 }} items={[
-                    { key: 'booking', label: 'Mã booking', children: booking.bookingCode },
                     { key: 'transaction', label: 'Mã giao dịch', children: latestPayment.id },
                     { key: 'method', label: 'Phương thức', children: latestPayment.paymentMethod },
                     { key: 'amount', label: 'Số tiền', children: <strong>{formatMoney(latestPayment.amount)}</strong> },
                     { key: 'payment-status', label: 'Trạng thái giao dịch', children: <Tag color={latestPayment.status === 'SUCCESS' ? 'success' : latestPayment.status === 'PENDING' ? 'processing' : 'default'}>{latestPayment.status}</Tag> },
-                    { key: 'booking-status', label: 'Trạng thái booking', children: booking.status },
                     { key: 'created', label: 'Thời gian tạo', children: formatDate(latestPayment.createdAt) },
                     { key: 'paid', label: 'Thời gian thanh toán', children: formatDate(latestPayment.paidAt) },
                 ]} />
