@@ -30,6 +30,7 @@ export function PaymentResultPage() {
             const history = query.state.data
 
             if (
+                booking?.status === 'PENDING' &&
                 history?.some((payment) => payment.status === 'PENDING')
             ) {
                 return 2000
@@ -83,26 +84,37 @@ export function PaymentResultPage() {
         )
     }
 
-    const isSuccess =
-        latestPayment.status === 'SUCCESS' &&
-        booking.status === 'CONFIRMED'
-
-    const isPending =
-        latestPayment.status === 'PENDING' ||
-        booking.status === 'PENDING'
+    const isSuccess = latestPayment.status === 'SUCCESS' && booking.status === 'CONFIRMED'
+    const isPending = latestPayment.status === 'PENDING' && booking.status === 'PENDING'
+    const isExpiredUnconfirmed = latestPayment.status === 'PENDING' && booking.status === 'EXPIRED'
+    const isPaidButNotConfirmed = latestPayment.status === 'SUCCESS' && booking.status !== 'CONFIRMED'
 
     return (
         <div className="payment-result-page booking-page">
             <Result
-                status={isSuccess ? 'success' : isPending ? 'info' : 'error'}
-                title={isSuccess ? 'Thanh toán thành công' : isPending ? 'Đang xác nhận thanh toán' : 'Thanh toán không thành công'}
+                status={isSuccess ? 'success' : isPending ? 'info' : isExpiredUnconfirmed || isPaidButNotConfirmed ? 'warning' : 'error'}
+                title={isSuccess
+                    ? 'Thanh toán thành công'
+                    : isPending
+                        ? 'Đang xác nhận thanh toán'
+                        : isExpiredUnconfirmed
+                            ? 'Booking đã hết hạn, chưa xác nhận thanh toán'
+                            : isPaidButNotConfirmed
+                                ? 'Đã nhận thanh toán nhưng booking chưa được xác nhận'
+                                : 'Thanh toán không thành công'}
                 subTitle={isSuccess
                     ? 'Booking của bạn đã được xác nhận.'
                     : isPending
                         ? 'Giao dịch đang được xử lý. Trang sẽ tự động cập nhật khi nhận được kết quả.'
-                        : 'Giao dịch chưa được xác nhận thành công.'}
+                        : isExpiredUnconfirmed
+                            ? 'Hệ thống chưa nhận được kết quả xác nhận từ VNPay. Vui lòng kiểm tra giao dịch trước khi thanh toán lại.'
+                            : isPaidButNotConfirmed
+                                ? 'Vui lòng liên hệ hỗ trợ để đối soát giao dịch và xử lý booking.'
+                                : 'Giao dịch chưa được xác nhận thành công.'}
             />
             {isPending && <Alert type="info" showIcon message="Đang chờ phản hồi từ cổng thanh toán" />}
+            {isExpiredUnconfirmed && <Alert type="warning" showIcon message="Không thanh toán lại cho booking này trước khi kiểm tra trạng thái giao dịch với VNPay." />}
+            {isPaidButNotConfirmed && <Alert type="warning" showIcon message="Giao dịch đã được ghi nhận; cần đối soát booking hoặc hoàn tiền." />}
             <Card title="Thông tin giao dịch" className="booking-card">
                 <Descriptions column={{ xs: 1, sm: 2 }} items={[
                     { key: 'booking', label: 'Mã booking', children: booking.bookingCode },
