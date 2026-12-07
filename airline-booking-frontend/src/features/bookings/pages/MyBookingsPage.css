@@ -1,0 +1,178 @@
+.my-bookings-card {
+    width: 100%;
+    border-radius: 12px;
+}
+
+.my-bookings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.my-bookings-header h3 {
+    margin-bottom: 6px !important;
+}
+
+.booking-count {
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: #e8f4f2;
+    color: #16766e;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.my-bookings-list .ant-list-item {
+    padding: 0;
+    border: none;
+    margin-bottom: 16px;
+}
+
+.booking-history-item {
+    width: 100%;
+    border-radius: 12px;
+    border-color: #e8ecef;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.booking-history-item:hover {
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.07);
+    transform: translateY(-2px);
+}
+
+.booking-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.booking-flight-number {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.booking-flight-number h4 {
+    margin: 0 !important;
+    color: #176e68;
+}
+
+.booking-route {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    align-items: center;
+    gap: 16px;
+    margin: 28px 0;
+}
+
+.booking-airport {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.booking-airport h2 {
+    margin: 0 !important;
+    font-size: 30px !important;
+    color: #183b43;
+}
+
+.booking-airport-arrival {
+    text-align: right;
+}
+
+.booking-route-date {
+    font-size: 12px;
+    color: #89949a;
+}
+
+.booking-route-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+}
+
+.route-line {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.route-line>span:first-child,
+.route-line>span:last-child {
+    height: 1px;
+    flex: 1;
+    background: #cbd5d8;
+}
+
+.route-plane {
+    font-size: 19px;
+    color: #17766e;
+}
+
+.booking-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.booking-meta-right {
+    text-align: right;
+}
+
+.booking-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.booking-total h4 {
+    margin: 0 !important;
+    color: #16766e;
+}
+
+.my-bookings-empty {
+    padding: 48px 0;
+}
+
+.my-bookings-state {
+    min-height: 300px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+@media (max-width: 576px) {
+    .my-bookings-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .booking-route {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .booking-route-line {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .booking-airport-arrival {
+        text-align: right;
+    }
+
+    .booking-meta-right {
+        text-align: left;
+    }
+
+    .booking-airport h2 {
+        font-size: 25px !important;
+    }
+}

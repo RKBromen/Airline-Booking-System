@@ -197,6 +197,10 @@ và trỏ đến cổng frontend. Cập nhật `FRONTEND_ORIGIN` và
 `VNPAY_RETURN_URL=https://<tunnel-host>/api/v1/payments/vnpay/return`.
 Sau đó chạy `docker compose up --build -d app` và tạo giao dịch thanh toán mới;
 URL callback đã ký trong giao dịch cũ không tự thay đổi khi cấu hình được cập nhật.
+Return URL là đường dẫn trình duyệt quay về; backend xác minh chữ ký, số tiền,
+merchant và cập nhật giao dịch trước khi chuyển đến trang kết quả. IPN là callback
+server-to-server riêng, cần cấu hình trong VNPay merchant là
+`https://<tunnel-host>/api/v1/payments/vnpay`; VNPay không thể gọi `localhost`.
 Nếu đổi `APP_PORT`, dùng cổng mới khi truy cập trực tiếp backend/Swagger;
 Nginx vẫn gọi `app:8080`, không cần đổi `VITE_API_BASE_URL`.
 Cổng 8081 đang dành cho Kafka UI, nên không đặt `APP_PORT=8081` nếu chưa đổi

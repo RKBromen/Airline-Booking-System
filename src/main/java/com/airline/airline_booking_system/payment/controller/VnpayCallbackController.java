@@ -124,6 +124,11 @@ public class VnpayCallbackController {
             return ResponseEntity.notFound().build();
         }
 
+        VnPayIPNResponse confirmation = vnPayIPNService.validateIpn(params);
+        if (!"00".equals(confirmation.rspCode()) && !"02".equals(confirmation.rspCode())) {
+            return ResponseEntity.badRequest().build();
+        }
+
         String responseCode = params.get("vnp_ResponseCode");
         String transactionStatus = params.get("vnp_TransactionStatus");
 
@@ -134,11 +139,6 @@ public class VnpayCallbackController {
         boolean customerCancelled = "24".equals(responseCode);
 
         if (customerCancelled) {
-            VnPayIPNResponse cancellationResult = vnPayIPNService.validateIpn(params);
-            if (!"00".equals(cancellationResult.rspCode())) {
-                return ResponseEntity.badRequest().build();
-            }
-
             URI seatsUri = UriComponentsBuilder
                     .fromUriString(frontendUrl)
                     .pathSegment(

@@ -23,13 +23,23 @@ public interface BookingRepository extends JpaRepository<Bookings, String> {
     boolean existsByBookingCode(String bookingCode);
 
     @Query(value = """
-            select b.id, b.booking_code, b.created_at, b.status, b.total_amount, f.flight_number,
-            dep.code, arr.code, fsc.departure_time, fsc.arrival_time
-            from bookings b, flight_schedules fsc, flights f, airports dep, airports arr
-            where b.flight_schedule_id = fsc.id and fsc.flight_id = f.id
-            and dep.id = f.departure_airport_id and arr.id = f.arrival_airport_id
-            and b.user_id = :userId;
-                        """, nativeQuery = true)
+            SELECT
+            b.id AS id,
+            b.booking_code AS bookingCode,
+            b.created_at AS createAt,
+            b.status AS status,
+            b.total_amount AS totalAmount,
+            f.flight_number AS flightNumber,
+            dep.code AS departureAirport,
+            arr.code AS arrivalAirport,
+            fsc.departure_time AS departureTime,
+            fsc.arrival_time AS arrivalTime
+                    from bookings b, flight_schedules fsc, flights f, airports dep, airports arr
+                    where b.flight_schedule_id = fsc.id and fsc.flight_id = f.id
+                    and dep.id = f.departure_airport_id and arr.id = f.arrival_airport_id
+                    and b.user_id = :userId
+            ORDER BY b.created_at DESC;
+                                """, nativeQuery = true)
     List<BookingHistory> history(@Param("userId") String userId);
 
     @Query(value = """
