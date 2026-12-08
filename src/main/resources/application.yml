@@ -88,6 +88,6 @@ app:
     kafka:
       consumer-group: ${NOTIFICATION_KAFKA_CONSUMER_GROUP:airline-booking-notifications}
       topics:
-        booking-confirmed: ${BOOKING_CONFIRMED_TOPIC:booking.confirmed}
-        booking-cancelled: ${BOOKING_CANCELLED_TOPIC:booking.cancelled}
+        booking-confirmed: ${BOOKING_CONFIRMED_TOPIC:booking-confirmed}
+        booking-cancelled: ${BOOKING_CANCELLED_TOPIC:booking-cancelled}
         user-registered: ${USER_REGISTERED_TOPIC:user.registered}

@@ -49,7 +49,9 @@ public class NotificationEmailTemplate {
             details = List.of(
                     Map.of("label", "Mã đặt chỗ", "value", safe(notification.getBookingCode())),
                     Map.of("label", "Chuyến bay", "value", safe(notification.getFlightNumber())),
-                    Map.of("label", "Khởi hành", "value", formatDeparture(notification.getDepartureTime())));
+                    Map.of("label", "Khởi hành", "value", formatDeparture(notification.getDepartureTime())),
+                    Map.of("label", "Số ghế", "value", formatSeatNumbers(notification.getSeatNumbers())),
+                    Map.of("label", "Điểm đến", "value", safe(notification.getDestination())));
         }
 
         Context context = new Context(Locale.forLanguageTag("vi"));
@@ -72,6 +74,12 @@ public class NotificationEmailTemplate {
 
     private String formatDeparture(Instant departureTime) {
         return departureTime == null ? "Chưa có thông tin" : DEPARTURE_FORMAT.format(departureTime);
+    }
+
+    private String formatSeatNumbers(List<String> seatNumbers) {
+        return seatNumbers == null || seatNumbers.isEmpty()
+                ? "Chưa có thông tin"
+                : String.join(", ", seatNumbers);
     }
 
     private String safe(String value) {

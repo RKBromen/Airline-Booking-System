@@ -38,6 +38,8 @@ public class NotificationService {
         notification.setRecipientName(event.recipientName());
         notification.setFlightNumber(event.flightNumber());
         notification.setDepartureTime(event.departureTime());
+        notification.setSeatNumbers(event.seatNumbers());
+        notification.setDestination(event.destination());
         savePending(notification, type);
     }
 

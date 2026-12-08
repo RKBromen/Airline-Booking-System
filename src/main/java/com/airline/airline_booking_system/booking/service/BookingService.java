@@ -337,6 +337,7 @@ public class BookingService {
                 List<String> seatIds = seats.stream()
                                 .map(FlightSeats::getId)
                                 .toList();
+                List<String> seatNumbers = BookingNotificationDetails.seatNumbers(seats);
 
                 // 6. Giải phóng ghế
                 int releasedCount = flightSeatRepository.releaseHeldSeats(booking.getId());
@@ -369,7 +370,13 @@ public class BookingService {
                                 booking.getFlight_schedules().getId(),
                                 booking.getTotal_amount(),
                                 seatIds,
-                                now);
+                                now,
+                                booking.getUsers().getEmail(),
+                                booking.getUsers().getFullName(),
+                                booking.getFlight_schedules().getFlights().getFlight_number(),
+                                booking.getFlight_schedules().getDeparture_time().toInstant(ZoneOffset.UTC),
+                                seatNumbers,
+                                BookingNotificationDetails.destination(booking.getFlight_schedules()));
 
                 // 9. Lưu Outbox Event trong cùng transaction
                 outboxEventService.saveEvent(

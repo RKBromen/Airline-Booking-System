@@ -30,18 +30,18 @@ public class BookingEventConsumer {
         this.notificationService = notificationService;
     }
 
-    @KafkaListener(topics = "${app.notifications.kafka.topics.booking-confirmed:booking.confirmed}",
+    @KafkaListener(topics = "${app.notifications.kafka.topics.booking-confirmed:booking-confirmed}",
             containerFactory = "notificationKafkaListenerContainerFactory")
     public void onBookingConfirmed(String json) {
-        BookingConfirmedEvent event = deserialize(json, BookingConfirmedEvent.class, "BOOKING_CONFIRMED");
+        BookingConfirmedEvent event = deserialize(json, BookingConfirmedEvent.class, "BookingConfirmedEvent");
         validate(event);
         notificationService.accept(event, NotificationType.BOOKING_CONFIRMED);
     }
 
-    @KafkaListener(topics = "${app.notifications.kafka.topics.booking-cancelled:booking.cancelled}",
+    @KafkaListener(topics = "${app.notifications.kafka.topics.booking-cancelled:booking-cancelled}",
             containerFactory = "notificationKafkaListenerContainerFactory")
     public void onBookingCancelled(String json) {
-        BookingCancelledEvent event = deserialize(json, BookingCancelledEvent.class, "BOOKING_CANCELLED");
+        BookingCancelledEvent event = deserialize(json, BookingCancelledEvent.class, "BookingCancelledEvent");
         validate(event);
         notificationService.accept(event, NotificationType.BOOKING_CANCELLED);
     }

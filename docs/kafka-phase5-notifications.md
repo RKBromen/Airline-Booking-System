@@ -9,8 +9,8 @@ is the seam for a provider; `mock` logs acceptance without sending mail, while
 
 ## Topics and event contract
 
-- `booking.confirmed` carries `BOOKING_CONFIRMED` events.
-- `booking.cancelled` carries `BOOKING_CANCELLED` events.
+- `booking-confirmed` carries `BookingConfirmedEvent` events.
+- `booking-cancelled` carries `BookingCancelledEvent` events.
 - `user.registered` carries `ACCOUNT_REGISTERED` events.
 - Event version `1` is currently supported.
 - `eventId` identifies one source event. `bookingId` identifies its booking.
@@ -19,28 +19,38 @@ is the seam for a provider; `mock` logs acceptance without sending mail, while
   envelope, `aggregateId` becomes `bookingId` and `payload` provides the booking
   details below.
 
-Example direct event:
+Example booking event published by the outbox:
 
 ```json
 {
   "eventId": "a73a98de-d302-48df-a993-d136e8c75ccb",
+  "aggregateId": "384c2274-6402-4e04-89cf-5d31de800d42",
+  "eventType": "BookingConfirmedEvent",
   "eventVersion": 1,
-  "bookingId": "384c2274-6402-4e04-89cf-5d31de800d42",
-  "bookingCode": "AB12CD",
-  "recipientEmail": "customer@example.com",
-  "recipientName": "Nguyen Van A",
-  "flightNumber": "AB123",
-  "departureTime": "2026-12-10T08:30:00Z"
+  "occurredAt": "2026-12-07T08:30:00Z",
+  "payload": {
+    "bookingCode": "AB12CD",
+    "recipientEmail": "customer@example.com",
+    "recipientName": "Nguyen Van A",
+    "flightNumber": "AB123",
+    "departureTime": "2026-12-10T08:30:00Z",
+    "seatNumbers": ["12A", "12B"],
+    "destination": "TP Hồ Chí Minh — Sân bay Tân Sơn Nhất (SGN)"
+  }
 }
 ```
 
-The event producer/outbox has not been wired to booking changes yet. Once Phase
-4 publishes the two topics, it can use these fields without requiring the
-notification module to read booking tables. The topic names and consumer group
-can be overridden with `BOOKING_CONFIRMED_TOPIC`, `BOOKING_CANCELLED_TOPIC`,
-`USER_REGISTERED_TOPIC`, and `NOTIFICATION_KAFKA_CONSUMER_GROUP`. Registration
-events currently publish directly to Kafka after the user transaction commits;
-an outbox should replace this best-effort bridge when Phase 4 is implemented.
+Booking confirmation and cancellation are written to the transactional outbox
+and published using the producer topic and event names above. The outbox
+publisher wraps each payload with `eventId`, `aggregateId`, `eventType`,
+`eventVersion`, and `occurredAt`. The booking payload includes the recipient
+email/name, flight number, and departure time so the consumer does not need to
+query booking tables. It also carries selected seat numbers and destination for
+the email template. Topic names and the consumer group can be overridden with
+`BOOKING_CONFIRMED_TOPIC`, `BOOKING_CANCELLED_TOPIC`, `USER_REGISTERED_TOPIC`,
+and `NOTIFICATION_KAFKA_CONSUMER_GROUP`. Registration events currently publish
+directly to Kafka after the user transaction commits; an outbox should replace
+this best-effort bridge when Phase 4 is implemented.
 
 ## Email provider
 

@@ -2,6 +2,7 @@ package com.airline.airline_booking_system.notification.entity;
 
 import java.time.Instant;
 import java.util.UUID;
+import java.util.List;
 
 import com.airline.airline_booking_system.notification.enums.NotificationStatus;
 import com.airline.airline_booking_system.notification.enums.NotificationType;
@@ -14,6 +15,8 @@ import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -76,6 +79,13 @@ public class NotificationHistory {
 
     @Column(name = "departure_time")
     private Instant departureTime;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "seat_numbers", columnDefinition = "json")
+    private List<String> seatNumbers;
+
+    @Column(length = 255)
+    private String destination;
 
     @PrePersist
     void prepareForInsert() {

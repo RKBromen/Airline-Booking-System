@@ -1,6 +1,7 @@
 package com.airline.airline_booking_system.notification.event;
 
 import java.time.Instant;
+import java.util.List;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
@@ -17,5 +18,7 @@ public record BookingConfirmedEvent(
         @NotBlank @Email String recipientEmail,
         @NotBlank @Size(max = 150) String recipientName,
         @NotBlank @Size(max = 20) String flightNumber,
-        Instant departureTime
+        Instant departureTime,
+        List<String> seatNumbers,
+        @Size(max = 255) String destination
 ) implements BookingNotificationEvent { }

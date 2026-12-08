@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.airline.airline_booking_system.booking.entity.BookingPassengers;
 import com.airline.airline_booking_system.booking.entity.Bookings;
+import com.airline.airline_booking_system.booking.service.BookingNotificationDetails;
 import com.airline.airline_booking_system.booking.repository.BookingPassengerRepository;
 import com.airline.airline_booking_system.booking.repository.BookingRepository;
 import com.airline.airline_booking_system.flightschedule.entity.FlightSeats;
@@ -251,6 +252,7 @@ public class VnPayIPNService {
         List<String> seatIds = seats.stream()
                 .map(FlightSeats::getId)
                 .toList();
+        List<String> seatNumbers = BookingNotificationDetails.seatNumbers(seats);
 
         // 18. Convert HELD seats to BOOKED
         int updatedSeats = flightSeatRepository.bookHeldSeats(bookingId);
@@ -279,7 +281,13 @@ public class VnPayIPNService {
                 booking.getFlight_schedules().getId(),
                 booking.getTotal_amount(),
                 seatIds,
-                now);
+                now,
+                booking.getUsers().getEmail(),
+                booking.getUsers().getFullName(),
+                booking.getFlight_schedules().getFlights().getFlight_number(),
+                booking.getFlight_schedules().getDeparture_time().toInstant(ZoneOffset.UTC),
+                seatNumbers,
+                BookingNotificationDetails.destination(booking.getFlight_schedules()));
 
         outboxEventService.saveEvent(
                 booking.getId(),
@@ -304,6 +312,7 @@ public class VnPayIPNService {
         List<String> seatIds = heldSeats.stream()
                 .map(FlightSeats::getId)
                 .toList();
+        List<String> seatNumbers = BookingNotificationDetails.seatNumbers(heldSeats);
 
         int releasedSeats = flightSeatRepository.releaseHeldSeats(bookingId);
         if (releasedSeats != seatIds.size()) {
@@ -324,7 +333,13 @@ public class VnPayIPNService {
                 booking.getFlight_schedules().getId(),
                 booking.getTotal_amount(),
                 seatIds,
-                now);
+                now,
+                booking.getUsers().getEmail(),
+                booking.getUsers().getFullName(),
+                booking.getFlight_schedules().getFlights().getFlight_number(),
+                booking.getFlight_schedules().getDeparture_time().toInstant(ZoneOffset.UTC),
+                seatNumbers,
+                BookingNotificationDetails.destination(booking.getFlight_schedules()));
         outboxEventService.saveEvent(
                 booking.getId(),
                 "BookingCancelledEvent",

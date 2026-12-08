@@ -15,12 +15,12 @@ public class KafkaTopicConfig {
 
     @Bean
     public NewTopic bookingConfirmedTopic() {
-        return new NewTopic("booking.confirmed", 3, (short) 1);
+        return new NewTopic("booking-confirmed", 3, (short) 1);
     }
 
     @Bean
     public NewTopic bookingCancelledTopic() {
-        return new NewTopic("booking.cancelled", 3, (short) 1);
+        return new NewTopic("booking-cancelled", 3, (short) 1);
     }
 
     @Bean
